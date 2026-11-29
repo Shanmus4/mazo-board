@@ -7819,7 +7819,18 @@ M.srcAdvice = function (x) {
 M.CHNAME = { instagram: 'Instagram', youtube: 'YouTube', pinterest: 'Pinterest', threads: 'Threads', facebook: 'Facebook', linkedin: 'LinkedIn', mastodon: 'Mastodon' };
 /* one list of posts for every channel with the same fields: id, channel, date, format, caption, link, reach or views, likes, comments, saves, shares, clicks, topic, hour.
    Instagram, Facebook and Pinterest come from post_stats (numbers per post from each channel's own tools); YouTube and Threads from content_scorecard and post_links; LinkedIn from linkedin_posts_daily. */
+/* 29 Nov 2026 (T1281): the social page took 3.0 s to draw at 20 years of data (limit 3.0 s, it was 1.4 s on 25 Nov). A CPU profile showed M.allPosts and M.topicOf were about a third of the time: the
+   page asks for the list of every post about ten times in one draw (each card, the search index, the channel pages), and each ask rebuilt it from three tables of up to 378,000 rows. The list is now built
+   once and kept until the data layer drops its caches (M.dropCaches, when a month arrives on the hosted site) or the night picked changes (M.state.snap). The numbers do not change, only how often they
+   are worked out. Callers filter the list into new arrays and never edit its posts, which the audit below proves. */
+var postsMemo = null, postsMemoKey = null, memoDrop = M.dropCaches;
+M.dropCaches = function () { postsMemo = null; return memoDrop.apply(this, arguments); };
 M.allPosts = function () {
+  var key = String(M.state && M.state.snap || '') + '|' + (M.D && M.D.histLast ? 1 : 0);
+  if (postsMemo && postsMemoKey === key) return postsMemo;
+  postsMemoKey = key; return (postsMemo = M.allPostsBuild());
+};
+M.allPostsBuild = function () {
   var out = [], seen = {}, copies = {};
   M.rows('post_copies').forEach(function (c) { copies[c.key] = c.copy_of; });
   var links = {}; M.rows('post_links').forEach(function (p) { links[p.key] = p; });
@@ -17753,7 +17764,16 @@ M.inr0 = function (n) { return n == null || isNaN(n) ? M.inr(n) : M.inr(Math.rou
   var WAYS = [['Shiprocket', 'Sent through Shiprocket'], ['By hand', 'First parcel booked by Madhu'], ['Exchange', 'Exchange and second parcels'], ['Guess', 'Cost not known yet (the stated guess)']];
 
   /* the ledger of the dates r = {from, to}. Never throws on missing tabs: a missing tab simply holds no parcel. */
+  /* 29 Nov 2026 (T1281): one draw of the Shipping page asks for the ledger of the SAME dates 4 to 8 times (the overview, the cost card, the Shiprocket cards, the figures), and each ask rebuilt it from
+     the order, tax and parcel tables (3.0 s at 20 years of data, the audit's limit). The ledger of a date range is now built once and kept until the data layer drops its caches (a month arrives on the
+     hosted site) or a different range is asked for. Same numbers: the check below compares it with a fresh build. */
+  var ledgerMemo = {}, memoDrop = M.dropCaches;
+  M.dropCaches = function () { ledgerMemo = {}; return memoDrop.apply(this, arguments); };
   M.shipLedger = function (r) {
+    var k = r.from + '|' + r.to;
+    return ledgerMemo[k] || (ledgerMemo[k] = M.shipLedgerBuild(r));
+  };
+  M.shipLedgerBuild = function (r) {
     var rows = [], free = [], last = (M.D && M.D.anchor) || '9999-12-31';
     var inR = function (d) { return !!d && d >= r.from && d <= r.to && d <= last; };
     var orderDay = {}; if (M.has('order_sources')) M.rows('order_sources').forEach(function (x) { if (x.order && x.date) orderDay[x.order] = String(x.date).slice(0, 10); });
