@@ -19097,7 +19097,7 @@ M.unlock = function () {
     sizes:     [[['product_sales_daily', 'size_daily'], 89]],                                                 /* units sold by size and the radar: the last 90 days whatever dates are picked */
     customers: [[['shopify_daily', 'order_sources', 'place_device_daily', 'customers_weekly'], 'all']],       /* buyers week by week, cities, size of an order: all history */
     forecast:  [],
-    influencers: [],      /* T1259 (25 Nov 2026): both tabs it reads are whole on the hosted site (influencers is in site_build.STATIC_OTHER, influencer_results is a state tab), so it needs no month file */
+    influencers: [[['order_sources', 'money_daily'], 'all']],      /* T1259 (25 Nov 2026): influencers and influencer_results are whole on the hosted site (STATIC_OTHER and a state tab). T1317 (1 Dec 2026): the trend card also reads order_sources (each order's day and net sales) and the cost calculation reads money_daily, both from the first sale to today, and both are in month files (order_sources has been in DATED_OTHER since T829), so the page says so here instead of being healed after its first draw */
     functions: [['function_summary_hist', 'all']],                                                            /* jobs on target, night by night */
     history:   [[function () { return M.state.hsrc; }, 'all'], [['visits_joined_daily'], 'all']],                                               /* any table, every day stored */
     quality:   [[['data_quality_daily', 'routine_runs_daily'], 7]],                                           /* the newest checks; the last 7 days of routine runs */
