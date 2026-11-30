@@ -1933,6 +1933,34 @@ html.still .cb svg path.ln-draw,html.still .kpi .sp-line,html.still .viz-chart .
 .tax-register tr.nest-row td:first-child { padding-left: 30px; background: #FBF8F4; }
 .tax-register tr.nest-row.nest-ship td { border-bottom: 1px solid var(--line, #e9dfd3); }
 
+/* T1312 (30 Nov 2026): the GST sheet by state, in Madhu's layout (dashboard_45_tax_sheet.js). One block per state; shipping is a quiet line under its order; totals and the grand total follow the same fills as the register. */
+.gst-sheet { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.gst-sheet th, .gst-sheet td { padding: 7px 12px; text-align: left; white-space: nowrap; }
+.gst-sheet thead th { font-size: var(--h-label, 13px); font-weight: 600; color: var(--muted, #6b625a); border-bottom: 1px solid var(--line, #e8e1d8); background: #FBF8F4; }
+.gst-sheet thead th.n, .gst-sheet td.n { text-align: right; }
+.gst-sheet tr.gs-state th { background: #F4EFE9; color: var(--maroon, #5e1204); font-size: var(--t14, 14px); font-weight: 600; padding-top: 10px; padding-bottom: 10px; }
+.gst-sheet tr.gs-order td { border-top: 1px solid var(--line, #e8e1d8); }
+.gst-sheet tr.gs-ship td { font-size: var(--t13, 13px); color: var(--ink2, #6b625a); background: #FBF8F4; padding-top: 4px; padding-bottom: 4px; }
+.gst-sheet tr.gs-ship td.gs-label { padding-left: 28px; }
+.gst-sheet tr.gs-total td { font-weight: 600; background: #F1E8DC; border-top: 1px solid var(--line, #e8e1d8); }
+.gst-sheet tr.gs-gst td { font-size: var(--t13, 13px); color: var(--ink2, #6b625a); }
+.gst-sheet tr.gs-grand td { font-weight: 600; background: #5E1204; color: #F0EDE7; }
+.gst-sheet tr.gs-gap td { padding: 6px 0; border: 0; }
+.gst-sheet td.gs-note { white-space: normal; min-width: 180px; max-width: 360px; color: var(--ink2, #6b625a); font-size: var(--t13, 13px); }
+.gst-sheet tr.gs-grand td.gs-note { color: #F0EDE7; }
+.gst-sheet .gs-label a, .gst-sheet .gs-label button { font: inherit; }
+@media (max-width: 640px) {
+  /* a phone: the five figure columns (ORDER to FINAL) fit the card without sideways scrolling; the Note column sits beyond them and scrolls in. Whole rupees are not used here: the paise stay. */
+  .gst-sheet th, .gst-sheet td { padding: 6px 4px; font-size: 11.5px; }
+  .gst-sheet thead th { font-size: 11px; letter-spacing: 0; padding-left: 3px; padding-right: 3px; }
+  .gst-sheet th:first-child, .gst-sheet td:first-child { padding-left: 8px; }
+  .gst-sheet tr.gs-ship td.gs-label { padding-left: 12px; }
+  .gst-sheet td.gs-label { white-space: normal; max-width: 84px; }      /* "Free shipping" and "CGST + SGST" wrap onto two lines instead of widening the column */
+  .gst-sheet thead th:nth-child(2) { white-space: normal; line-height: 1.15; }      /* "Taxable value" takes two lines so its column is as narrow as its figures */
+  .gst-sheet td.gs-note { min-width: 150px; font-size: 12px; }
+}
+}
+
 /* mazo dashboard DATE RANGE PICKER styles (T883, 3 Nov 2026). See dashboard_47_datepicker.js. Uses only the dashboard's own scales: 6px controls, 12px panel, maroon for the chosen range, a tint
    (not a rule) for the days between, 44px days on touch. No divider lines: the groups are separated by space and a tinted side column. */
 
@@ -11581,6 +11609,8 @@ M.glueMarks = function () {
     return out;
   };
   var orderNo = function (r) { return +String(r.order).replace(/\D/g, '') || 0; };
+  /* T1312 (30 Nov 2026): the sheet by state (dashboard_45_tax_sheet.js) reads the very same lines and uses the same paise helpers, so its totals can never differ from the register's */
+  M.taxRegister = { P: P, n2: n2 };
 
   /* sums in whole paise: {paise: {key: n}, orders, refunds} over table rows (single lines or grouped rows) */
   var sums = function (rows, keys) {
@@ -11811,7 +11841,108 @@ M.glueMarks = function () {
         M.card('Sales by state for the Accountant', 'The same lines added up by delivery state.', [M.empty(why, 'Choose another month, quarter or financial year above.')])];
     }
     if (!list.length) return [M.card('Sales register for the Accountant', 'One line for every order of the period you chose. ' + K().CHECK, [M.empty('The order lines of this period are not in this copy of the dashboard yet.', 'The monthly figures above are complete. Reload the page; if it stays empty, the nightly job has not copied the order lines yet.')]), stateCard(summaryRows || [], p)];
-    return [registerCard(list, p, summaryRows), stateCard(summaryRows || [], p)];
+    /* T1312 (30 Nov 2026): the sheet in Madhu's layout comes first (dashboard_45_tax_sheet.js); the register and the state card stay as they were */
+    return [M.taxSheetCard ? M.taxSheetCard(p, list) : null, registerCard(list, p, summaryRows), stateCard(summaryRows || [], p)].filter(Boolean);
+  };
+})();
+
+/* mazo dashboard: THE GST SHEET BY STATE, in the layout Madhu uses (T1312, 30 Nov 2026).
+   Owner, 30 Nov 2026: "the taxes thing in UI of dashboard and the excel download, Madhu wants it like image 1 ... add a note column on the side only that is missing".
+   Madhu's own sheet (October 2026) has one block per delivery state: a state heading, then one line per order with ORDER, Taxable value, IGST/CGST, SGST and FINAL; under every order a
+   line "Free shipping" (nothing paid) or "Shipping" (its taxable value, GST and amount); a Total line for the state, and for a state with CGST + SGST one more line that adds the two
+   (the figure for the return); then a GRAND TOTAL with the taxable value, all the GST and the final amount. This card draws exactly that, and its Excel file has the same rows.
+   The one addition is a Note column on the right (a refund, a cancelled order, or the remark for the Accountant, for example "#MZ1031 and #MZ1038 are one sale").
+   It reads the SAME lines as the register (the list the register was given for the period, paise helpers from M.taxRegister), so no figure here can differ from the register's. The register and
+   the state card stay below it, unchanged. */
+(function () {
+  var COLS = ['ORDER', 'Taxable value', 'IGST/CGST', 'SGST', 'FINAL', 'Note'];
+  var MAX_SCREEN_LINES = 200;      /* a month is about 100 lines for years to come; a long period shows each state's total only, the file always holds every order */
+  var z = function () { return { tax: 0, a: 0, b: 0, fin: 0 }; };
+  var add = function (t, x) { t.tax += x.tax; t.a += x.a; t.b += x.b; t.fin += x.fin; };
+  var tagOf = function (p) { return p.tm || (p.tq ? p.fy + '-' + p.tq.toLowerCase() : p.fy); };
+
+  /* the goods part or the shipping part of one register line, in whole paise: the IGST/CGST column holds CGST for a sale inside the state and IGST outside it (an order has one or the other) */
+  var part = function (r, pre, P) {
+    var g = pre === 'g';
+    return { tax: P(g ? r.g_tax : r.sh_tax), a: P(g ? r.g_cgst : r.sh_cgst) + P(g ? r.g_igst : r.sh_igst), b: P(g ? r.g_sgst : r.sh_sgst), fin: P(g ? r.items : r.sh_charged) };
+  };
+
+  var build = function (list, P) {
+    var by = {}, names = [];
+    list.forEach(function (r) {
+      var st = r.state || 'unknown', o = by[st];
+      if (!o) { o = by[st] = { name: st, lines: [], t: z(), count: 0 }; names.push(st); }
+      var g = part(r, 'g', P), s = part(r, 'sh', P), sold = r.type === 'Sale';
+      var note = [sold ? '' : r.type, r.remark].filter(Boolean).join('. ');
+      var label = r.order || ('Month ' + String(r.date || '').slice(0, 7));
+      o.lines.push({ order: r.order || '', label: label, g: g, s: s, shipped: s.fin !== 0, sold: sold, note: note });
+      add(o.t, g); add(o.t, s);
+      if (r.orders) o.count += 1;
+    });
+    /* the shop's own state first, then the rest by what the buyers paid, largest first */
+    names.sort(function (x, y) { return (y === 'Karnataka') - (x === 'Karnataka') || by[y].t.fin - by[x].t.fin || (x < y ? -1 : 1); });
+    var grand = z();
+    var states = names.map(function (n) { add(grand, by[n].t); return by[n]; });
+    return { states: states, grand: grand };
+  };
+
+  /* the same rows for the screen and for the file: [kind, label, tax, a, b, fin, note, order] (money in whole paise, null = blank) */
+  var rowsOf = function (m, detail) {
+    var out = [];
+    m.states.forEach(function (o, i) {
+      if (i) out.push(['gap']);
+      out.push(['state', o.name + ' (' + o.count + (o.count === 1 ? ' order' : ' orders') + ')', null, null, null, null, '', '']);
+      if (detail) o.lines.forEach(function (l) {
+        out.push(['order', l.label, l.g.tax, l.g.a, l.g.b, l.g.fin, l.note, l.order]);
+        if (l.shipped) out.push(['ship', 'Shipping', l.s.tax, l.s.a, l.s.b, l.s.fin, '', '']);
+        else if (l.sold) out.push(['ship', 'Free shipping', null, null, null, null, '', '']);
+      });
+      out.push(['total', 'Total', o.t.tax, o.t.a, o.t.b, o.t.fin, '', '']);
+      if (o.t.b !== 0) out.push(['gst', 'CGST + SGST', null, null, o.t.a + o.t.b, null, '', '']);      /* Madhu's extra line: the two halves added, the figure for the return */
+    });
+    out.push(['gap']);
+    out.push(['grand', 'GRAND TOTAL', m.grand.tax, m.grand.a + m.grand.b, null, m.grand.fin, '', '']);      /* all the GST (CGST, SGST and IGST) sits in the IGST/CGST column, as in Madhu's sheet */
+    return out;
+  };
+
+  M.taxSheetCard = function (p, list) {
+    var Q = M.taxRegister, K = M.taxKit;
+    if (!Q || !K || !list || !list.length) return null;
+    var P = Q.P, m = build(list, P), detail = list.length <= MAX_SCREEN_LINES;
+    var show = function (v) { return v == null ? '' : M.num(v / 100, 2); };
+    var plain = function (v) { return v == null ? '' : Q.n2(v); };
+
+    var rows = rowsOf(m, detail), body = M.h('tbody');
+    rows.forEach(function (r) {
+      var kind = r[0];
+      if (kind === 'gap') { body.appendChild(M.h('tr', { class: 'gs-gap', 'aria-hidden': 'true' }, [M.h('td', { colspan: '6' })])); return; }
+      if (kind === 'state') { body.appendChild(M.h('tr', { class: 'gs-state' }, [M.h('th', { colspan: '6', scope: 'colgroup', text: r[1] })])); return; }
+      var first = M.h('td', { class: 'gs-label' });
+      if (kind === 'order' && r[7] && M.ref) first.appendChild(M.ref('order', r[7])); else first.textContent = r[1];
+      body.appendChild(M.h('tr', { class: 'gs-' + kind }, [first, M.h('td', { class: 'n', text: show(r[2]) }), M.h('td', { class: 'n', text: show(r[3]) }), M.h('td', { class: 'n', text: show(r[4]) }),
+        M.h('td', { class: 'n', text: show(r[5]) }), M.h('td', { class: 'gs-note', text: r[6] })]));
+    });
+    var head = M.h('thead', null, [M.h('tr', null, COLS.map(function (c, i) { return M.h('th', { scope: 'col', class: i && i < 5 ? 'n' : '', text: c }); }))]);
+    var table = M.h('table', { class: 'gst-sheet' }, [head, body]);
+    var kids = [M.h('div', { class: 'tw gst-wrap' }, [table])];
+
+    /* every state adds up to the paisa, and the sheet equals the register's total paid; anything else is said out loud */
+    var off = m.states.filter(function (o) { return o.t.tax + o.t.a + o.t.b !== o.t.fin; }).map(function (o) { return o.name; });
+    var regPaid = list.reduce(function (a, r) { return a + P(r.paid); }, 0);
+    if (off.length || regPaid !== m.grand.fin) kids.push(M.note('This sheet does not add up to the paisa' + (off.length ? ' for ' + off.join(', ') : '') + (regPaid !== m.grand.fin ? ' (sheet ' + show(m.grand.fin) + ', register ' + show(regPaid) + ')' : '') + '. Tell the Tech Guy.', true));
+    if (!detail) kids.push(M.h('p', { class: 'small muted', text: 'This period has many orders, so the screen shows each state\'s total. The file has every order.' }));
+
+    var card = M.card('GST sheet by state, order by order', 'Every order of the period under the state it was delivered to: taxable value, IGST or CGST, SGST and the final amount. Shipping sits on its own line under each order. Each state has a total, and a state with CGST and SGST has one more line that adds the two. The Excel file has the same lines.', kids);
+    card.classList.add('gst-card');
+    var name = 'gst sheet by state ' + tagOf(p);
+    var csvRows = function () {
+      return rowsOf(m, true).map(function (r) {
+        if (r[0] === 'gap') return ['', '', '', '', '', ''];
+        if (r[0] === 'state') return [r[1].replace(/ \(\d+ orders?\)$/, ''), '', '', '', '', ''];
+        return [r[1], plain(r[2]), plain(r[3]), plain(r[4]), plain(r[5]), r[6]];
+      });
+    };
+    return K.withCsv(card, K.csvIcon(name, COLS, csvRows));
   };
 })();
 
