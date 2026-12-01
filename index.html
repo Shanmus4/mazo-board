@@ -11249,9 +11249,18 @@ M.glueMarks = function () {
       'Everything customers paid for the sales of this period, after refunds: the pieces after discounts plus shipping. The GST is inside it.', 'Total paid'));
     /* T1180 (20 Nov 2026, owner: "cgst and sgst split should be there, for product and shipping also, everywhere applicable"): the tile also says how the total divides between the PRODUCTS and the SHIPPING, each with its own CGST, SGST and IGST (tax_summary carries goods_* and ship_* beside the totals) */
     var gC = T('goods_cgst'), gS = T('goods_sgst'), gI = T('goods_igst'), sC = T('ship_cgst'), sS = T('ship_sgst'), sI = T('ship_igst');
-    var splitNote = 'CGST ' + paise(cgst) + ', SGST ' + paise(sgst) + ', IGST ' + paise(igst) + '. Products: CGST ' + paise(gC) + ', SGST ' + paise(gS) + ', IGST ' + paise(gI) + '. Shipping: CGST ' + paise(sC) + ', SGST ' + paise(sS) + ', IGST ' + paise(sI) + '.';
-    kp.appendChild(lab(M.kpi({ label: 'CGST + SGST + IGST', value: paise(cgst + sgst + igst), note: splitNote }),
-      'CGST and SGST are the two halves of the tax on a sale delivered inside Karnataka. IGST is the whole tax on a sale delivered to another state.', 'Central, state and integrated tax'));
+    /* 1 Dec 2026 (owner, with a picture of this tile: "instead you can use the side panel for the details"): the figure stays on the tile and the split opens in the side panel the other tiles use (an arrow in the
+       corner, a click anywhere on the tile). The panel lists each tax for all orders, then for the products, then for the shipping, so nothing is printed as a paragraph under the figure. */
+    var splitRows = [{ k: 'CGST, all orders', v: paise(cgst) }, { k: 'SGST, all orders', v: paise(sgst) }, { k: 'IGST, all orders', v: paise(igst) },
+      { k: 'Products: CGST', v: paise(gC) }, { k: 'Products: SGST', v: paise(gS) }, { k: 'Products: IGST', v: paise(gI) }, { k: 'Products: all GST', v: paise(gC + gS + gI) },
+      { k: 'Shipping: CGST', v: paise(sC) }, { k: 'Shipping: SGST', v: paise(sS) }, { k: 'Shipping: IGST', v: paise(sI) }, { k: 'Shipping: all GST', v: paise(sC + sS + sI) }];
+    var splitTile = M.kpi({ label: 'CGST + SGST + IGST', value: paise(cgst + sgst + igst) });
+    var openSplit = function (opener) { M.detail.open({ title: 'CGST + SGST + IGST, ' + p.label, sub: 'Inside Karnataka the tax is split half and half into CGST and SGST. To another state it is all IGST. The same split is shown for the products and for the shipping.', rows: splitRows, actions: [], opener: opener, force: true }); };
+    var goBtn = M.h('button', { type: 'button', class: 'kpi-go detail-open', 'aria-label': 'CGST + SGST + IGST: open the split for the products and the shipping', title: 'See the split behind this number' }, [M.icon ? M.icon('i-chev', 'go') : '>']);
+    goBtn.addEventListener('click', function (e) { e.stopPropagation(); openSplit(goBtn); });
+    splitTile.classList.add('kpi-drill', 'detail-open'); splitTile.appendChild(goBtn);
+    splitTile.addEventListener('click', function (e) { if (e.target.closest('button, a, input, select')) return; openSplit(goBtn); });
+    kp.appendChild(lab(splitTile, 'CGST and SGST are the two halves of the tax on a sale delivered inside Karnataka. IGST is the whole tax on a sale delivered to another state.', 'Central, state and integrated tax'));
     return { node: kp, gst: gst, taxable: taxable, paid: paid, cgst: cgst, sgst: sgst, igst: igst };
   };
 
@@ -18865,7 +18874,9 @@ var metaOf = function (t) {
   return metaMap[t] || null;
 };
 /* a table is "lazy" when part of its rows live in the month files: the table list counts more rows than the core file holds */
-M.isLazyTab = function (t) { var m = metaOf(t); return !!(M.D.lazy && m && m.rows > (M.lazy.base[t] ? M.lazy.base[t].length : 0)); };
+/* T1316 (1 Dec 2026): a table in core.trim keeps only its newest night in the core file (the older nights are in the y files, which nothing fetches), and the page reads only that newest night. It is NOT lazy:
+   the rows the core holds are the rows a card reads, so a whole read of it is never a missed month. */
+M.isLazyTab = function (t) { var m = metaOf(t); return !!(M.D.lazy && m && !(M.D.trim && M.D.trim[t]) && m.rows > (M.lazy.base[t] ? M.lazy.base[t].length : 0)); };
 M.tabSpan = function (t) { var m = metaOf(t), a = m && (m.cf || m.first), b = m && (m.cl || m.last); return a && b ? { first: a, last: b } : null; };
 /* the logical ids of the month files that hold rows of table t dated from..to. The core file says which months hold rows of which table (core.tm, written by scripts/site_build.py), so only those
    files are named; an older core without that list falls back to every month between the first and the last day of the table. A nightly picture table (name ends _hist) lives in its own files,
