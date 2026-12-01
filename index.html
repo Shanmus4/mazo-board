@@ -515,7 +515,6 @@ body.detail-on #fsroot .card.fs{padding-right:var(--s6)}
   animation: foundSweep 1.35s ease-in-out .15s 2 both;
 }
 @keyframes foundSweep { from { background-position: 135% 0; } to { background-position: -35% 0; } }
-}
 /* a whole page: a frame the height of one screen over the top of the content */
 .found-page { position: relative; }
 .found-page::after { bottom: auto; height: var(--found-h, 70vh); border-radius: var(--cr-pan, 12px); animation: foundSweep 1.35s ease-in-out .15s 2 both, foundFrame 3s ease-out both; }
@@ -1958,7 +1957,6 @@ html.still .cb svg path.ln-draw,html.still .kpi .sp-line,html.still .viz-chart .
   .gst-sheet td.gs-label { white-space: normal; max-width: 84px; }      /* "Free shipping" and "CGST + SGST" wrap onto two lines instead of widening the column */
   .gst-sheet thead th:nth-child(2) { white-space: normal; line-height: 1.15; }      /* "Taxable value" takes two lines so its column is as narrow as its figures */
   .gst-sheet td.gs-note { min-width: 150px; font-size: 12px; }
-}
 }
 
 /* mazo dashboard DATE RANGE PICKER styles (T883, 3 Nov 2026). See dashboard_47_datepicker.js. Uses only the dashboard's own scales: 6px controls, 12px panel, maroon for the chosen range, a tint
