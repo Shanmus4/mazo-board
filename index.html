@@ -4257,7 +4257,8 @@ M.syncControls = function () {
   if (!why && c.dateWrap && c.dateWrap.parentNode) { why = M.h('span', { id: 'ctl-why', class: 'ctl-why', 'data-ux': '1' }); c.dateWrap.parentNode.insertBefore(why, c.dateWrap); }
   if (why) {
     var anyFilter = !!(nUsed || (pg && pg.snap));
-    var own = s.page === 'tax' ? 'Taxes: pick the month, quarter or year on this page.' : (pg && pg.snap ? 'This page shows how things stand now, so it has no date range.' : 'This page does not follow the date range.');
+    /* T1365 (4 Dec 2026, owner: "why can I not select dates"): a page that keeps no dated numbers says WHY in its own words (pg.noDates), so the line never reads like a missing feature */
+    var own = s.page === 'tax' ? 'Taxes: pick the month, quarter or year on this page.' : (pg && pg.noDates ? pg.noDates : (pg && pg.snap ? 'This page shows how things stand now, so it has no date range.' : 'This page does not follow the date range.'));
     why.textContent = dateUsed ? '' : own;
     why.hidden = dateUsed;
   }
@@ -19036,6 +19037,10 @@ M.linkContentCard = function (r, rows) {
   var drop = M.dropCaches;
   M.dropCaches = function () { cache = null; return drop.apply(this, arguments); };
 })();
+
+/* mazo dashboard: WHY A PAGE HAS NO DATE RANGE (T1365, 4 Dec 2026). Owner, 4 Dec 2026, 00:19: "why I cant select dates, please let me ... bring it everywhere that is not there". Sizes, Customers and Email now follow the dates. The pages left are pictures of today or lists with dates of their own, and the line above the filters now says so in plain words instead of "This page does not follow the date range". */
+/* T1365 (4 Dec 2026): why the date picker is greyed on pages that keep no dated numbers (said in the line above the filters) */
+(function () { var W = {"forecast": "No date range here: the forecast looks ahead from today, so past dates change nothing.", "functions": "No date range here: the scorecard is how the 13 jobs stand today.", "quality": "No date range here: these are the checks of the latest night.", "gtm": "No date range here: growth ideas and their status stand as of today.", "tables": "No date range here: this lists every set of numbers we keep, with its own dates.", "influencers": "No date range here: each deal has its own post date, shown in the list."}; Object.keys(W).forEach(function (k) { if (M.PAGES[k]) M.PAGES[k].noDates = W[k]; }); })();
 
 /* mazo dashboard, hosted mode (T807, 1 Nov 2026): the unlock screen and the loader that fetches data by month. Only runs when the page was built for the web (window.MAZO_HOSTED);
    the one file build (docs/reports/dashboard/mazo-dashboard.html) never uses any of this. Plan and design: docs/guides/robust-data-and-hosting-plan.md, scripts/site_crypto.py.
