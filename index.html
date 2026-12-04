@@ -2674,6 +2674,10 @@ tr.drill-row td:first-child .drill-go { position: absolute; right: 6px; top: 50%
 .inf-a:hover{color:var(--maroon-d,var(--maroon));border-bottom-width:2px}
 .inf-a:focus-visible{outline:2px solid var(--maroon);outline-offset:2px;border-radius:2px}
 
+/* T1366 (4 Dec 2026): a size name on the Sizes radar opens its orders */
+.sizes-radar text.mz-lab{cursor:pointer}
+.sizes-radar text.mz-lab:hover{text-decoration:underline}
+
 /* the unlock screen of the hosted dashboard (T807); the file build never includes it */
 #lock{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:1.5rem;background:#FDFDFD}
 #lock[hidden]{display:none}
@@ -5644,7 +5648,7 @@ M.SEARCH_INDEX = [
 ["products","kpi","Units sold","units sold"],
 ["products","kpi","Revenue before order codes","revenue before order codes"],
 ["products","kpi","Pieces in stock now","pieces in stock now"],
-["sizes","card","Units sold by size, last 90 days","units sold by size, last # days"],
+["sizes","card","Units sold by size, in the dates you picked","units sold by size, in the dates you picked"],
 ["sizes","card","Sold against in stock, by size","sold against in stock, by size"],
 ["sizes","table","Product by size","product by size"],
 ["sizes","card","Jig Jig: sales mix against stock mix","jig jig: sales mix against stock mix"],
@@ -19041,6 +19045,111 @@ M.linkContentCard = function (r, rows) {
 /* mazo dashboard: WHY A PAGE HAS NO DATE RANGE (T1365, 4 Dec 2026). Owner, 4 Dec 2026, 00:19: "why I cant select dates, please let me ... bring it everywhere that is not there". Sizes, Customers and Email now follow the dates. The pages left are pictures of today or lists with dates of their own, and the line above the filters now says so in plain words instead of "This page does not follow the date range". */
 /* T1365 (4 Dec 2026): why the date picker is greyed on pages that keep no dated numbers (said in the line above the filters) */
 (function () { var W = {"forecast": "No date range here: the forecast looks ahead from today, so past dates change nothing.", "functions": "No date range here: the scorecard is how the 13 jobs stand today.", "quality": "No date range here: these are the checks of the latest night.", "gtm": "No date range here: growth ideas and their status stand as of today.", "tables": "No date range here: this lists every set of numbers we keep, with its own dates.", "influencers": "No date range here: each deal has its own post date, shown in the list."}; Object.keys(W).forEach(function (k) { if (M.PAGES[k]) M.PAGES[k].noDates = W[k]; }); })();
+
+/* mazo dashboard: THE SIZE CHARTS FOLLOW THE DATES, AND A PIE SLICE OPENS ITS ORDERS (T1365 and T1366, 4 Dec 2026, second pass).
+   Owner, 4 Dec 2026, 09:21, with a picture of the Sizes page: "the date picker should help me choose the dates and the sizes sold in those days must be shown, just like every other page" and
+   "i should be able to click on the pie chart itself to get the orders". The first pass put the picker on and made the heat grid follow it, but the two charts at the top of the page (the pie
+   "Units sold by size" and the radar "Sold against in stock") still counted a fixed last 90 days (dashboard_50_filters.js). This file replaces both:
+     the pie     pieces sold in the dates you picked, per size, for the collection and product you chose; a slice and its legend row open THE ORDERS behind them (D.ordersNamed, the numbers kept
+                 in product_sales_daily.order_list); the size filter does not narrow it (it splits BY size)
+     the radar   the SOLD shape for the same dates against the STOCK shape now; a size name on the chart opens that size's orders
+   Stock is a picture of now, so the radar says which half follows the dates. Only counts, money and order numbers are read: no name, email, phone or address. */
+(function () {
+  if (!M.PAGES || !M.PAGES.sizes || !M.PSD || !M.sizeSpec) return;
+  var D = M.drill, num = function (v) { return v == null || v === '' || isNaN(+v) ? 0 : +v; };
+  var span = function (r) { return r.from === r.to ? M.fd(r.from) : M.fd(r.from) + ' to ' + M.fd(r.to); };
+  var cardOf = function (root, rx) { var hit = null; Array.prototype.forEach.call(root.querySelectorAll('section.card'), function (c) { var h = c.querySelector('h3'); if (!hit && h && rx.test(h.textContent)) hit = c; }); return hit; };
+  /* the pieces and the order numbers of each size in the chosen dates (collection and product filters follow, the size filter does not: the chart splits by size) */
+  var bySize = function (r) {
+    var by = {}, total = 0;
+    M.PSD.rows(r.from, r.to, true).forEach(function (x) {
+      if (!x.size) return;
+      var o = by[x.size] || (by[x.size] = { size: x.size, units: 0, orders: [], folded: 0 });
+      o.units += num(x.units); total += num(x.units);
+      String(x.order_list || '').split(/\s+/).filter(Boolean).forEach(function (n) { if (o.orders.indexOf(n) < 0) o.orders.push(n); });
+      if (!x.order_list && num(x.orders) > 0) o.folded += num(x.orders);
+    });
+    var order = M.facts().sizeOrder, list = Object.keys(by).map(function (k) { return by[k]; });
+    list.sort(function (a, b) { var i = order.indexOf(a.size), j = order.indexOf(b.size); return (i < 0 ? 99 : i) - (j < 0 ? 99 : j); });
+    return { list: list, total: total };
+  };
+  var sizeSpecOf = function (o, r) { return o && o.units > 0 ? M.sizeSpec('Size ' + o.size + ', ' + span(r), [o], o.units) : null; };
+
+  var base = M.PAGES.sizes.render;
+  M.PAGES.sizes.render = function (r) {
+    var root = base.apply(this, arguments), s = M.state, g = bySize(r), chosen = ['collection', 'product'].filter(function (f) { return s[f]; });
+    var forWho = chosen.length ? ' for the collection and product you chose' : '';
+    /* ---- the pie */
+    var oldPie = cardOf(root, /^Units sold by\s*size/);
+    if (oldPie) {
+      var parts = g.list.filter(function (o) { return o.units > 0; }).map(function (o, i) { return { label: o.size, value: o.units, color: M.DONUTCOL(i), drill: sizeSpecOf(o, r) }; });
+      var body = parts.length ? [M.donut(parts, { unit: 'units sold', total: 'units sold', name: 'Units sold by size', what: 'Size' })]
+        : [M.empty('No piece was sold in ' + span(r) + (chosen.length ? ' for the filters you chose' : '') + '.', 'Pick other dates, or clear the collection and product filters.')];
+      var pie = M.card('Units sold by size, in the dates you picked', 'Pieces sold from ' + span(r) + ', from the order lines' + forWho + '. Click a slice, or its row, to open the orders behind it. ' + (g.total && g.total < 30 ? 'Only ' + M.num(g.total) + ' sold, so read the shape, not the exact share.' : ''), body);
+      if (s.size) M.fnote(pie, 'This chart splits the pieces BY size, so the size you chose does not narrow it: every size is shown.');
+      oldPie.parentNode.replaceChild(pie, oldPie);
+    }
+    /* ---- the radar: sold (the chosen dates) against in stock (now) */
+    var oldRad = cardOf(root, /^Sold against in stock/);
+    if (oldRad) {
+      var sizes = M.facts().sizeOrder.slice(), soldBy = {}, stockBy = {};
+      g.list.forEach(function (o) { soldBy[o.size] = o.units; });
+      M.stateRows('size_product_matrix').forEach(function (x) { if (!M.prodOk(x.product) || x.made_to_order === 'yes') return; stockBy[x.size] = (stockBy[x.size] || 0) + (+x.stock || 0); });
+      sizes = sizes.filter(function (z) { return soldBy[z] != null || stockBy[z] != null; });
+      var sold = sizes.reduce(function (t, z) { return t + (soldBy[z] || 0); }, 0), stock = sizes.reduce(function (t, z) { return t + (stockBy[z] || 0); }, 0);
+      var why = 'Two shapes on the same sizes: the share of pieces sold from ' + span(r) + ' and the share of pieces kept in stock now' + forWho + '. Where the maroon shape sticks out past the teal one, that size sells faster than it is stocked. Stock is a picture of now, so only the maroon shape follows the dates. Click a size name to open its orders.';
+      var rad;
+      if (sizes.length >= 3 && sold > 0 && stock > 0) {
+        var ps = sizes.map(function (z) { return (soldBy[z] || 0) / sold * 100; }), pk = sizes.map(function (z) { return (stockBy[z] || 0) / stock * 100; }), mx = Math.max.apply(null, ps.concat(pk));
+        rad = M.card('Sold against in stock, by size', why, [M.vizRadar ? M.vizRadar(sizes, [
+          { name: 'Sold, in the dates you picked', color: M.COLORS.maroon, vals: ps.map(function (v) { return v / mx; }), raw: ps.map(function (v) { return M.pct(v, 0); }) },
+          { name: 'In stock now', color: M.COLORS.teal, vals: pk.map(function (v) { return v / mx; }), raw: pk.map(function (v) { return M.pct(v, 0); }) }], { name: 'Size mix', axisHead: 'Size' }) : M.empty('Not drawn.')], 'viz-chart sizes-radar');
+        /* a size name on the radar opens that size's orders (the chart is drawn again on a resize, so the click is caught on the card) */
+        var specFor = {}; g.list.forEach(function (o) { var sp = sizeSpecOf(o, r); if (sp) specFor[o.size] = sp; });
+        var open = function (t) { var lab = t.closest && t.closest('text.mz-lab'); if (!lab) return false; var z = lab.textContent.trim(); if (!specFor[z]) return false; D.open(specFor[z], lab); return true; };
+        rad.addEventListener('click', function (e) { if (open(e.target)) e.stopPropagation(); });
+      } else {
+        rad = M.card('Sold against in stock, by size', why, [M.empty(!sold ? 'No piece was sold in ' + span(r) + (chosen.length ? ' for the filters you chose' : '') + ', so there is nothing to compare with stock.' : 'Everything chosen is made to order, so it holds no stock to compare with the sales.')], 'viz-chart');
+      }
+      if (s.size) M.fnote(rad, 'This chart compares the sizes with each other, so the size you chose does not narrow it: every size is shown.');
+      oldRad.parentNode.replaceChild(rad, oldRad);
+    }
+    return root;
+  };
+
+  /* ---- Products: a slice of "Sales by collection" opens the orders that hold that collection's pieces in the dates picked (T1366, 4 Dec 2026).
+     The slice shows MONEY (sales after discounts, GST inside, shipping out); an order's own total includes shipping and can hold the other collection too, so the panel says in words how many orders
+     and how much of their value is this collection, and the slice gets its list only when the order numbers exist for every line of it. */
+  if (M.PAGES.products && M.PSD) {
+    var baseP = M.PAGES.products.render;
+    M.PAGES.products.render = function (r) {
+      var root = baseP.apply(this, arguments), card = cardOf(root, /^Sales by\s*collection/);
+      if (!card || !card.querySelector('.donut')) return root;
+      var by = {};
+      M.PSD.rows(r.from, r.to).forEach(function (x) {
+        if (!x.collection) return;
+        var o = by[x.collection] || (by[x.collection] = { net: 0, orders: [], folded: 0 });
+        o.net += num(x.net_sales);
+        String(x.order_list || '').split(/\s+/).filter(Boolean).forEach(function (n) { if (o.orders.indexOf(n) < 0) o.orders.push(n); });
+        if (!x.order_list && num(x.orders) > 0) o.folded += num(x.orders);
+      });
+      var lis = card.querySelectorAll('.dn-legend li'), segs = card.querySelectorAll('path.dn-seg');
+      Array.prototype.forEach.call(lis, function (li, i) {
+        var name = li.children[1] && li.children[1].textContent, o = by[name];
+        if (!o || !o.orders.length || o.folded) return;      /* an older month is kept as a total with no order numbers: no list rather than a short one */
+        var sp = D.ordersNamed(o.orders, { title: name + ', ' + span(r) });
+        if (!D.ok(sp)) return;
+        sp.sentence = D.countText(o.orders.length, 'order') + ' hold ' + M.inr(Math.round(o.net)) + ' of ' + name + ' (sales after discounts, shipping not counted). An order that also holds the other collection shows its whole amount.';
+        li.classList.add('drill-li', 'detail-open'); li.tabIndex = 0; li.setAttribute('role', 'button'); li.setAttribute('aria-label', D.attrs(sp, name + ', ' + M.inr(Math.round(o.net)))); li.style.cursor = 'pointer';
+        li.children[2].appendChild(D.chevron());
+        var go = function (e) { if (e) e.stopPropagation(); D.open(sp, li); };
+        li.addEventListener('click', go); li.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(e); } });
+        if (segs[i]) { segs[i].style.cursor = 'pointer'; segs[i].addEventListener('click', go, true); }
+      });
+      return root;
+    };
+  }
+})();
 
 /* mazo dashboard, hosted mode (T807, 1 Nov 2026): the unlock screen and the loader that fetches data by month. Only runs when the page was built for the web (window.MAZO_HOSTED);
    the one file build (docs/reports/dashboard/mazo-dashboard.html) never uses any of this. Plan and design: docs/guides/robust-data-and-hosting-plan.md, scripts/site_crypto.py.
