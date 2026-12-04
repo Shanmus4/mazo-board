@@ -5630,9 +5630,11 @@ M.SEARCH_INDEX = [
 ["funnel","card","Visits by device","visits by device"],
 ["funnel","table","The six steps, all devices","the six steps, all devices"],
 ["funnel","table","By device","by device"],
-["funnel","table","Shopping steps: where they came from","shopping steps: where they came from (last # days)"],
-["funnel","table","Shopping steps: which product","shopping steps: which product (last # days)"],
 ["funnel","card","The steps from Shopify's own count of visits","the steps from shopify's own count of visits"],
+["funnel","table","Shopping steps: where they came from","shopping steps: where they came from"],
+["funnel","table","Checkout step, where they came from: the nightly picture of the last 28 days","checkout step, where they came from: the nightly picture of the last # days"],
+["funnel","table","Shopping steps: which product","shopping steps: which product"],
+["funnel","table","Checkout step, which product: the nightly picture of the last 28 days","checkout step, which product: the nightly picture of the last # days"],
 ["funnel","kpi","Visits counted by Google","visits counted by google, # of # days"],
 ["funnel","kpi","Viewed a product","viewed a product"],
 ["funnel","kpi","Product view to cart","product view to cart"],
@@ -5753,7 +5755,7 @@ M.SEARCH_INDEX = [
 ["channels","table","Where visitors come from","where visitors come from"],
 ["channels","card","Visits against buying","visits against buying"],
 ["channels","card","Visits and orders together","visits and orders together"],
-["channels","table","Groups inside each place, last 28 days","groups inside each place, last # days"],
+["channels","table","Groups inside each place","groups inside each place"],
 ["channels","table","Every source","every source"],
 ["channels","card","Visits over time, biggest six sources","visits over time, biggest six sources"],
 ["channels","table","First page people saw","first page people saw"],
@@ -5797,7 +5799,7 @@ M.SEARCH_INDEX = [
 ["search","kpi","Other clicks","other clicks"],
 ["email","card","From a contact to a repeat buyer","from a contact to a repeat buyer"],
 ["email","table","Checkouts that were left, by month","checkouts that were left, by p"],
-["email","table","How each automatic email did, last 30 days","how each automatic email did, last # days"],
+["email","table","How each automatic email did, 30 days up to 28 Nov","how each automatic email did, # days up to # nov"],
 ["email","table","The automatic emails","the automatic emails"],
 ["email","card","People on the email list, since the first sign up","people on the email list, since the first sign up"],
 ["email","card","The email list over the weeks","the email list over the weeks"],
@@ -19151,6 +19153,161 @@ M.linkContentCard = function (r, rows) {
   }
 })();
 
+/* mazo dashboard: CARDS THAT USED A FIXED "LAST 28 DAYS" NOW FOLLOW THE DATE PICKER (T1365, 4 Dec 2026, third pass).
+   Owner, 4 Dec 2026, 09:21: "the date picker should help me choose the dates ... just like every other page ... everywhere you have done this nonsense, fix!"
+   After the Sizes charts, a scan of every page with a date picker (cards whose title or first line names a fixed window) found these, all rebuilt here on the DAILY tables:
+     Funnel    "Shopping steps: where they came from" and "which product"   from source_daily and product_daily, for the dates you picked.
+               The nightly pictures (they hold the checkout step, which no daily table has) stay, retitled as pictures and still saying they do not follow the dates.
+     Channels  "Groups inside each place"                                 from source_daily and the channel map, for the dates, against the period before when comparison is on.
+     Email     "How each automatic email did"                             Shopify shows only its own last 30 days and we read it once a week, so the card shows the read taken on
+               or before the last day you picked (30 days up to that read). No read before that day: it says so.
+   Left as they are on purpose, each already says it is not about the dates: Health "What shoppers search for on the shop" (a picture of the last 90 days), the Growth cards "since the first
+   sale", Products "Price over time and sales" (all time, picker only narrows what it plots). Only counts, money and order numbers are read: no name, email, phone or address. */
+(function () {
+  var num = function (v) { return v == null || v === '' || isNaN(+v) ? 0 : +v; };
+  var span = function (r) { return r.from === r.to ? M.fd(r.from) : M.fd(r.from) + ' to ' + M.fd(r.to); };
+  var cardOf = function (root, rx) {
+    var hit = null;
+    Array.prototype.forEach.call(root.querySelectorAll('section.card'), function (c) { var h = c.querySelector('h3'); if (!hit && h && rx.test(h.textContent)) hit = c; });
+    return hit;
+  };
+  var swap = function (root, rx, card) {
+    var old = cardOf(root, rx);
+    if (old && old.parentNode) old.parentNode.replaceChild(card, old); else root.appendChild(card);
+    return card;
+  };
+  var wrap = function (id, fn) {
+    var pg = M.PAGES && M.PAGES[id]; if (!pg || !pg.render) return;
+    var base = pg.render;
+    pg.render = function (r) {
+      var root = base.apply(this, arguments);
+      try { fn(r, root); } catch (e) { console.error('dated cards (' + id + '):', e); }
+      return root;
+    };
+  };
+  var pctOf = function (a, b) { return b ? a / b * 100 : null; };
+  var thinTag = function (n) { return M.thin(n) ? ' *' : ''; };
+
+  /* ---------------------------------------------------------------- Funnel */
+  wrap('funnel', function (r, root) {
+    var s = M.state, devOn = s.device !== '' && s.device != null;
+    var note = function (c) { if (devOn) M.fnote(c, M.filterWhy('source', 'device')); return c; };
+    /* the nightly pictures keep the checkout step: say plainly that they are pictures */
+    ['Where they came from', 'Which product'].forEach(function (t) {
+      var c = cardOf(root, new RegExp('^Shopping steps: ' + t.toLowerCase() + ' \\(last 28 days\\)'));
+      var h = c && c.querySelector('h3'); if (h) h.textContent = 'Checkout step, ' + t.toLowerCase() + ': the nightly picture of the last 28 days';
+    });
+    var cmap = M.chMap ? M.chMap() : {};
+    /* by source: visits, cart, bought */
+    if (M.has('source_daily')) {
+      var by = {};
+      M.rowsIn('source_daily', r.from, r.to).forEach(function (x) {
+        var sm = x.source_medium; if (!sm) return;
+        var mp = cmap[sm]; if (mp && mp.own_tool === 'yes') return;
+        var o = by[sm] || (by[sm] = { label: sm, views: 0, carts: 0, bought: 0 });
+        o.views += num(x.sessions); o.carts += num(x.carts); o.bought += num(x.purchases);
+      });
+      var list = Object.keys(by).map(function (k) { var o = by[k]; o.v2c = pctOf(o.carts, o.views); o.v2b = pctOf(o.bought, o.views); return o; }).filter(function (o) { return o.views > 0; });
+      var body = list.length ? [M.table([
+        { k: 'label', label: 'Source', wrap: true },
+        { k: 'views', label: 'Visits', num: true, fmt: M.num, bar: { color: M.COLORS.maroon } },
+        { k: 'carts', label: 'Added to cart', num: true, fmt: M.num },
+        { k: 'bought', label: 'Bought', num: true, fmt: M.num },
+        { k: 'v2c', label: 'Visit, then cart', num: true, fmt: function (v, row) { return v == null ? 'not available' : M.pct(v, 1) + thinTag(row.views); } },
+        { k: 'v2b', label: 'Visit, then bought', num: true, fmt: function (v, row) { return v == null ? 'not available' : M.pct(v, 1) + thinTag(row.views); } }
+      ], { rows: list, sortKey: 'views', name: 'shopping steps by source', empty: 'No source split yet.', limit: 40 })] : [M.emptyWhy('source_daily', r)];
+      note(swap(root, /^Shopping steps: where they came from$/, M.card('Shopping steps: where they came from', 'Visits, carts and orders for each source, ' + span(r) + ', counted by Google Analytics. * = fewer than ' + M.MIN_EVENTS + ' visits: too few to trust the percentage. The checkout step is in the nightly picture below.', body)));
+      var pic = cardOf(root, /^Checkout step, where they came from/), me = cardOf(root, /^Shopping steps: where they came from$/);
+      if (pic && me && me.nextSibling !== pic) me.parentNode.insertBefore(pic, me.nextSibling);
+    }
+    /* by product: views, cart, pieces */
+    if (M.has('product_daily')) {
+      var bp = {};
+      M.rowsIn('product_daily', r.from, r.to).forEach(function (x) {
+        if (!x.product) return;
+        var o = bp[x.product] || (bp[x.product] = { label: x.product, views: 0, carts: 0, bought: 0 });
+        o.views += num(x.views); o.carts += num(x.carts); o.bought += num(x.units);
+      });
+      var pl = Object.keys(bp).map(function (k) { var o = bp[k]; o.v2c = pctOf(o.carts, o.views); o.v2b = pctOf(o.bought, o.views); return o; }).filter(function (o) { return o.views > 0 || o.bought > 0; });
+      var pb = pl.length ? [M.table([
+        { k: 'label', label: 'Product', wrap: true },
+        { k: 'views', label: 'Viewed', num: true, fmt: M.num, bar: { color: M.COLORS.maroon } },
+        { k: 'carts', label: 'Added to cart', num: true, fmt: M.num },
+        { k: 'bought', label: 'Pieces sold', num: true, fmt: M.num },
+        { k: 'v2c', label: 'Looked, then cart', num: true, fmt: function (v, row) { return v == null ? 'not available' : M.pct(v, 1) + thinTag(row.views); } },
+        { k: 'v2b', label: 'Looked, then bought', num: true, fmt: function (v, row) { return v == null ? 'not available' : M.pct(v, 1) + thinTag(row.views); } }
+      ], { rows: pl, sortKey: 'views', name: 'shopping steps by product', empty: 'No product split yet.', limit: 40 })] : [M.emptyWhy('product_daily', r)];
+      note(swap(root, /^Shopping steps: which product$/, M.card('Shopping steps: which product', 'Views, carts and pieces sold for each product, ' + span(r) + ', from Google Analytics and the order lines. * = fewer than ' + M.MIN_EVENTS + ' views: too few to trust the percentage. The checkout step is in the nightly picture below.', pb)));
+      var pic2 = cardOf(root, /^Checkout step, which product/), me2 = cardOf(root, /^Shopping steps: which product$/);
+      if (pic2 && me2 && me2.nextSibling !== pic2) me2.parentNode.insertBefore(pic2, me2.nextSibling);
+    }
+  });
+
+  /* ---------------------------------------------------------------- Channels: the groups, for the dates you picked */
+  wrap('channels', function (r, root) {
+    if (!M.has('source_daily')) return;
+    var s = M.state, cmap = M.chMap(), cmp = M.cmpOn(r);
+    var take = function (from, to) {
+      var by = {};
+      M.rowsIn('source_daily', from, to).forEach(function (x) {
+        var sm = x.source_medium; if (!sm || (s.channel && sm !== s.channel)) return;
+        var mp = cmap[sm]; if (mp && mp.own_tool === 'yes') return;
+        if (s.ccat && (!mp || mp.category !== s.ccat)) return;
+        var g = (mp && mp.channel_group) || 'Other sites';
+        var o = by[g] || (by[g] = { channel_group: g, category: (mp && mp.category) || 'Other sites', visits: 0, carts: 0, orders: 0, revenue: 0 });
+        o.visits += num(x.sessions); o.carts += num(x.carts); o.orders += num(x.purchases); o.revenue += num(x.revenue);
+      });
+      return by;
+    };
+    var cur = take(r.from, r.to), prev = cmp ? take(r.pfrom, r.pto) : {};
+    var tv = Object.keys(cur).reduce(function (a, k) { return a + cur[k].visits; }, 0);
+    var rows = Object.keys(cur).map(function (k) {
+      var o = cur[k], p = prev[k];
+      o.share = tv ? o.visits / tv * 100 : 0;
+      o.change = cmp ? (p && p.visits ? (o.visits - p.visits) / p.visits * 100 : null) : null;
+      o.read = o.visits < M.MIN_EVENTS ? 'too few visits to read' : o.orders > 0 ? 'earning' : o.carts > 0 ? 'visits and carts, no sales' : 'visits but no sales';
+      return o;
+    });
+    var cols = [
+      { k: 'channel_group', label: 'Group', wrap: true, render: function (x) { return M.srcCell(x.channel_group, true); }, sort: function (x) { return x.channel_group; } },
+      { k: 'category', label: 'Place', wrap: true },
+      { k: 'visits', label: 'Visits', num: true, fmt: M.num, bar: { color: M.COLORS.maroon } }
+    ];
+    if (cmp) cols.push({ k: 'change', label: 'Change on the period before', num: true, fmt: function (v) { return v == null ? 'nothing to compare' : (v > 0 ? '+' : '') + M.pct(v, 0); } });
+    cols.push({ k: 'carts', label: 'Cart adds', num: true, fmt: M.num }, { k: 'orders', label: 'Orders Google saw', num: true, fmt: M.num, bar: { color: M.COLORS.green } },
+      { k: 'revenue', label: 'Revenue', num: true, fmt: M.inr }, { k: 'share', label: 'Share of visits', num: true, fmt: function (v) { return M.pct(v, 0); } }, { k: 'read', label: 'Our read', wrap: true });
+    var title = 'Groups inside' + (s.ccat ? ' ' + s.ccat : ' each place');
+    var body = rows.length ? [M.table(cols, { rows: rows, sortKey: 'visits', name: 'channel groups', limit: 20 })] : [M.emptyWhy('source_daily', r)];
+    var card = M.card(title, 'The same visits sorted into groups, for example Instagram, YouTube or Google search, ' + span(r) + (cmp ? '. Compared with ' + M.fd(r.pfrom) + ' to ' + M.fd(r.pto) + '.' : '.'), body);
+    swap(root, /^Groups inside/, card);
+    if (s.device) M.fnote(card, M.filterWhy('source', 'device'));
+  });
+
+  /* ---------------------------------------------------------------- Email: the Shopify read taken on or before the last day you picked */
+  var EA = 'email_activity';
+  if (M.PAGES && M.PAGES.email && M.PAGES.email.render) {
+    var baseE = M.PAGES.email.render;
+    M.PAGES.email.render = function (r) {
+      var orig = M.stateRows, taken = '', all = [];
+      try { all = orig(EA) || []; } catch (e) { all = []; }
+      all.forEach(function (x) { if (x.taken && x.taken <= r.to && x.taken > taken) taken = x.taken; });
+      var firstTaken = all.reduce(function (a, x) { return x.taken && (!a || x.taken < a) ? x.taken : a; }, '');
+      M.stateRows = function (n) { var rows = orig.apply(this, arguments); return n === EA ? rows.filter(function (x) { return taken && x.taken === taken; }) : rows; };
+      var root;
+      try { root = baseE.apply(this, arguments); } finally { M.stateRows = orig; }
+      try {
+        var c = cardOf(root, /^How each automatic email did/);
+        if (c) { var h = c.querySelector('h3'); if (h) h.textContent = 'How each automatic email did, 30 days up to ' + M.fds(taken); }
+        else if (all.length) {
+          var msg = M.note('Shopify shows the results of each automatic email for its own last 30 days, and we read that screen once a week. No read was taken on or before ' + M.fd(r.to) + (firstTaken ? ' (the first read is ' + M.fd(firstTaken) + ')' : '') + ', so there is no result to show for these dates.');
+          root.appendChild(M.card('How each automatic email did', 'Read from Shopify (Marketing, Automations) once a week.', [msg]));
+        }
+      } catch (e) { console.error('dated cards (email):', e); }
+      return root;
+    };
+  }
+})();
+
 /* mazo dashboard, hosted mode (T807, 1 Nov 2026): the unlock screen and the loader that fetches data by month. Only runs when the page was built for the web (window.MAZO_HOSTED);
    the one file build (docs/reports/dashboard/mazo-dashboard.html) never uses any of this. Plan and design: docs/guides/robust-data-and-hosting-plan.md, scripts/site_crypto.py.
 
@@ -19438,7 +19595,7 @@ M.unlock = function () {
                 'facebook_more_daily', 'youtube_more_daily', 'youtube_split_daily', 'pinterest_split_daily', 'linkedin_more_daily'];               /* followers over time, the post list, the Instagram view; every measure of the other channels (T884, 6 Nov 2026, dashboard_70_social_measures.js); social_post_measures is a table of lifetime numbers per post and social_audience a small snapshot, both read whole */
   M.WINDOWS = {
     overview:  [[['money_daily', 'ga4_funnel_daily'], 55], [['order_sources', 'exchange_parcels', 'tax_orders'], 'own']],      /* the goal card: orders of the 28 days and the 28 before. T1115: the side panel of each line of Where the money goes names the orders and the hand paid parcels of the CHOSEN dates only (rowsIn), so the months of those dates are enough and no other month is opened ('all' here opened every month file and broke the audit's coverage probe) */
-    funnel:    [[['shopify_visits_daily'], 'all']],                                                                    /* the steps card from Shopify's count: it names the first day with a visit, so it reads every stored day */
+    funnel:    [[['shopify_visits_daily'], 'all'], [['source_daily', 'product_daily'], 'own']],                                                                    /* the steps card from Shopify's count: it names the first day with a visit, so it reads every stored day */
     growth:    [[['money_daily', 'shopify_daily', 'ga4_funnel_daily', 'visits_joined_daily'], 'all']],                                       /* sales since the first sale, month by month, buyers built up: every stored day */
     products:  [[['stock_daily', 'product_sales_daily', 'product_ledger_hist', 'product_daily'], 'all']],     /* price over time since the first sale; stock night by night; the product in depth */
     sizes:     [[['product_sales_daily', 'size_daily'], 89], [['order_sources', 'tax_orders'], 'all']],       /* units sold by size and the radar: the last 90 days whatever dates are picked; T1365/T1366 (4 Dec 2026): the Sold view follows the dates, and a cell opens its orders, which the side panel looks up by number (date, amount, shipping state) */
