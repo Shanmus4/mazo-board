@@ -2678,6 +2678,90 @@ tr.drill-row td:first-child .drill-go { position: absolute; right: 6px; top: 50%
 .sizes-radar text.mz-lab{cursor:pointer}
 .sizes-radar text.mz-lab:hover{text-decoration:underline}
 
+/* mazo dashboard: the SHEETS page (T1410, 7 Dec 2026). Same tokens as every page: maroon, cream, the soft fill, 40px controls (44px on a touch screen), 16px type in boxes so a phone does not zoom.
+   Tamil needs a font that has the letters: the page's own fonts do not, so the stack ends in the system Tamil fonts (Tamil Sangam MN on iPhone and Mac, Noto Sans Tamil on Android, Nirmala UI on Windows). */
+.sh-root{display:flex;flex-direction:column;gap:var(--sp3);min-width:0;font-family:Archivo,"Tamil Sangam MN","Noto Sans Tamil","Nirmala UI",system-ui,sans-serif}
+.sh-status{margin:0;font-size:var(--t13);color:var(--ink2)}
+.sh-status.warn{color:var(--terra-t)}
+.sh-bar,.sh-tools,.sh-row{display:flex;flex-wrap:wrap;gap:var(--sp2);align-items:center}
+.sh-msg{min-height:0;font-size:var(--t13);color:var(--ink)}
+.sh-msg:empty{display:none}
+.sh-msg:not(:empty){display:flex;flex-wrap:wrap;gap:var(--sp3);align-items:center;padding:var(--sp2) var(--sp3);border-radius:var(--rad1);background:var(--fill,#F5EFE7)}
+.sh-msg.warn{background:#FAECE5;color:#5B2410}
+.sh-msg .link{background:none;border:0;padding:0;color:var(--maroon);font-weight:600;text-decoration:underline;cursor:pointer;min-height:32px}
+.sh-count{margin-left:auto;font-size:var(--t13);color:var(--ink2)}
+
+/* the sheet tabs: the same soft pills as the other pages (a strip of fill, the open one is white), never an underline: the page keeps to two rules (dashboard_audit_lines.js) */
+.sh-tabs{display:flex;gap:2px;overflow-x:auto;padding:3px;border-radius:var(--cr-ctl,10px);background:var(--fill,#F5EFE7);scrollbar-width:thin;align-self:flex-start;max-width:100%}
+.sh-tab{flex:0 0 auto;max-width:240px;min-height:36px;padding:0 var(--sp4);border:0;border-radius:calc(var(--cr-ctl,10px) - 3px);background:transparent;color:var(--ink2);font:500 var(--t14)/1.2 inherit;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
+.sh-tab:hover{background:rgba(255,255,255,.6);color:var(--maroon)}
+.sh-tab[aria-selected=true]{color:var(--maroon);font-weight:600;background:#fff;box-shadow:0 1px 2px rgba(42,42,42,.12)}
+.sh-filters{display:flex;flex-wrap:wrap;gap:var(--sp2)}
+.sh-q{flex:1 1 220px;max-width:340px;padding:0 var(--sp3)}
+.sh-filters{align-items:center}
+.sh-filters .sh-pick-sel{width:auto;min-width:180px;max-width:100%;flex:0 1 auto}
+
+/* the grid */
+.sh-gridbox{display:flex;flex-direction:column;gap:var(--sp3);align-items:flex-start;min-width:0;width:100%}
+.sh-scroll{width:100%;max-width:100%;overflow:auto;max-height:70vh;border:0;border-radius:var(--rad1);background:#fff;box-shadow:0 0 0 1px var(--edge2);overscroll-behavior:contain}
+.sh-grid{border-collapse:separate;border-spacing:0;table-layout:fixed;width:max-content;min-width:100%}
+.sh-grid th,.sh-grid td{padding:0;border-right:1px solid var(--edge);border-bottom:1px solid var(--edge);vertical-align:top;background:#fff;text-align:left}
+.sh-grid thead th{position:sticky;top:0;z-index:2;height:auto;background:#FBF8F4;border-bottom:1px solid var(--edge2)}
+.sh-grid .sh-no{position:sticky;left:0;z-index:1;width:56px;min-width:56px;background:#FBF8F4;text-align:center;font-weight:500;color:var(--ink2);font-size:var(--t12)}
+.sh-grid thead .sh-no{z-index:3}
+.sh-no .sh-n{display:block;padding:var(--sp3) 0 0}
+.sh-hd{display:flex;align-items:stretch;min-height:44px}
+.sh-hname{flex:1 1 auto;min-width:0;display:flex;align-items:center;padding:0 var(--sp3);border:0;background:transparent;color:var(--maroon);font:600 var(--t13)/1.25 inherit;text-align:left;cursor:pointer;border-radius:0}
+.sh-hname span{display:block;white-space:normal;overflow-wrap:anywhere;padding:var(--sp2) 0}
+.sh-hname:hover,.sh-sort:hover{background:var(--fill-hot,#EDE4D8)}
+.sh-sort{flex:0 0 36px;display:flex;align-items:center;justify-content:center;border:0;background:transparent;color:var(--ink2);cursor:pointer;padding:0}
+.sh-sort.on{color:var(--maroon)}
+.sh-sort .ic{width:16px;height:16px;stroke:none}
+.sh-del{display:none;position:absolute;border:0}
+.sh-grid tbody th.sh-no{position:sticky}
+.sh-grid tbody th .sh-del{display:flex;align-items:center;justify-content:center;width:100%;height:28px;margin-top:2px;padding:0;border:0;background:transparent;color:var(--ink2);cursor:pointer;opacity:0;position:static}
+.sh-grid tbody tr:hover .sh-del,.sh-grid tbody tr:focus-within .sh-del,.sh-del:focus-visible{opacity:1}
+.sh-del:hover{color:var(--terra-t)}
+.sh-del .ic{width:16px;height:16px;stroke:none}
+@media (pointer:coarse){.sh-grid tbody th .sh-del{opacity:1;height:44px}.sh-grid .sh-no{width:52px;min-width:52px}.sh-sort{flex-basis:44px}}
+
+/* a cell: no box until it is used, so the grid reads as one table, not a wall of fields */
+.sh-c{display:block;width:100%;min-height:40px;margin:0;padding:var(--sp3);border:2px solid transparent;border-radius:0;background:transparent;color:var(--ink);font:400 var(--t14)/1.45 inherit;resize:none;overflow:hidden;box-sizing:border-box;-webkit-appearance:none;appearance:none}
+textarea.sh-c{white-space:pre-wrap;overflow-wrap:anywhere}
+.sh-c:hover{background:#FCFAF7}
+.sh-c:focus{outline:none;border-color:var(--maroon);background:#fff;box-shadow:inset 0 0 0 1px var(--maroon)}
+.sh-c[aria-invalid=true]{border-color:var(--terra);background:#FAECE5}
+.sh-sel{padding-right:28px;background-image:var(--chev);background-repeat:no-repeat;background-position:right 8px center;background-size:14px;cursor:pointer;text-overflow:ellipsis}
+@media (pointer:coarse),(max-width:640px){.sh-c{font-size:16px;min-height:44px}.sh-hname{font-size:var(--t14)}.sh-tab{min-height:44px}}
+
+/* windows */
+.sh-ov{position:fixed;inset:0;z-index:300;display:flex;align-items:center;justify-content:center;padding:var(--sp4);background:rgba(42,42,42,.45)}
+.sh-dlg{width:100%;max-width:480px;max-height:calc(100dvh - 32px);overflow:auto;padding:var(--sp5);border-radius:var(--rad3);background:#fff;box-shadow:var(--elev2);outline:none;display:flex;flex-direction:column;gap:var(--sp3)}
+.sh-dlg h3{font-size:var(--t20)}
+.sh-dbody{display:flex;flex-direction:column;gap:var(--sp4)}
+.sh-dbody p{margin:0}
+.sh-fld{display:flex;flex-direction:column;gap:var(--sp1)}
+.sh-fld>label{font-size:var(--t12);font-weight:600;color:var(--ink2);letter-spacing:.02em}
+.sh-fld input,.sh-fld select,.sh-fld textarea{width:100%;min-height:40px;padding:var(--sp2) var(--sp3);border:1px solid var(--edge2);border-radius:var(--rad1);background-color:#fff;font:400 var(--t14)/1.4 inherit;color:var(--ink);box-sizing:border-box}
+.sh-fld select{height:40px;padding-right:32px;background-image:var(--chev);background-repeat:no-repeat;background-position:right 10px center;background-size:16px;-webkit-appearance:none;appearance:none}
+.sh-fld textarea{resize:vertical}
+.sh-fld input:focus,.sh-fld select:focus,.sh-fld textarea:focus{outline:none;border-color:var(--maroon);box-shadow:0 0 0 3px rgba(94,18,4,.14)}
+.sh-fnote{margin:0;font-size:var(--t13);color:var(--ink2);line-height:1.45}
+.sh-dfoot{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:var(--sp2);margin-top:var(--sp2)}
+.sh-dfoot .btn.sh-pri{background:var(--maroon);color:#fff}
+.sh-dfoot .btn.sh-danger{background:var(--terra-t);color:#fff}
+.sh-dfoot .btn.sh-pri:hover{background:#7A1A06}
+.sh-danger{padding-top:var(--sp3);border-top:1px solid var(--edge)}
+.sh-danger-btn .ic{color:var(--terra-t)}
+.sh-pick{display:flex;flex-direction:column;gap:var(--sp2)}
+.sh-opt{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;padding:var(--sp3) var(--sp4);border:0;border-radius:var(--rad2);background:var(--fill,#F5EFE7);text-align:left;cursor:pointer;min-height:56px}      /* a soft fill, no border: the page keeps to two rules (dashboard_audit_lines.js) */
+.sh-opt:hover{background:var(--fill-hot,#EDE4D8)}
+.sh-opt:focus-visible{box-shadow:0 0 0 2px var(--maroon)}
+.sh-opt-t{font-weight:600;color:var(--maroon)}
+.sh-opt-h{font-size:var(--t13);color:var(--ink2)}
+@media (max-width:640px){.sh-ov{align-items:flex-end;padding:0}.sh-dlg{max-width:none;border-radius:var(--rad3) var(--rad3) 0 0;max-height:92dvh}.sh-fld input,.sh-fld select,.sh-fld textarea{font-size:16px;min-height:44px}.sh-fld select{height:44px}}
+@media print{.sh-bar,.sh-tools,.sh-filters,.sh-del,.sh-sort{display:none!important}.sh-scroll{max-height:none;overflow:visible}}
+
 /* the unlock screen of the hosted dashboard (T807); the file build never includes it */
 #lock{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:1.5rem;background:#FDFDFD}
 #lock[hidden]{display:none}
@@ -5262,6 +5346,7 @@ M.ALIAS = {
   functions: 'team scorecard business functions on target close needs work rag green amber red targets jobs',
   history: 'history any measure daily monthly totals weekly totals years table chart over time',
   quality: 'data quality freshness checks trust privacy build tables sheet',
+  sheets: 'sheets sheet excel spreadsheet table notes complaint complaints root cause log recurring issues process actions qc quality madhu type edit rows columns backup csv tamil',
   influencers: 'influencer influencers creators creator collab collaboration paid post fee cost per order campaign link utm tracked link who we work with deal reel sponsored',
   email: 'email list subscribers unsubscribed welcome series abandoned checkout cart browse recovery win back thank you upsell vip birthday consent agreed buyers flows messaging',
   health: 'website health page speed load lcp clarity dead clicks rage quick back scroll ux size guide gallery cart exit search box shopify google match',
@@ -5799,7 +5884,7 @@ M.SEARCH_INDEX = [
 ["search","kpi","Other clicks","other clicks"],
 ["email","card","From a contact to a repeat buyer","from a contact to a repeat buyer"],
 ["email","table","Checkouts that were left, by month","checkouts that were left, by p"],
-["email","table","How each automatic email did, 30 days up to 28 Nov","how each automatic email did, # days up to # nov"],
+["email","table","How each automatic email did, 30 days up to 5 Dec","how each automatic email did, # days up to # dec"],
 ["email","table","The automatic emails","the automatic emails"],
 ["email","card","People on the email list, since the first sign up","people on the email list, since the first sign up"],
 ["email","card","The email list over the weeks","the email list over the weeks"],
@@ -6042,7 +6127,8 @@ M.SEARCH_INDEX = [
 ["influencers","kpi","Visits from their links","visits from their links"],
 ["influencers","kpi","Orders from their links","orders from their links"],
 ["influencers","kpi","Sales from their links","sales from their links"],
-["influencers","kpi","Cost for each order","cost for each order"]
+["influencers","kpi","Cost for each order","cost for each order"],
+["sheets","card","Your sheets","your sheets"]
 ];
 
 /* mazo dashboard date choice for tables (T857 round 2, 2 Nov 2026).
@@ -19308,6 +19394,606 @@ M.linkContentCard = function (r, rows) {
   }
 })();
 
+/* mazo dashboard: the SHEETS page, the small windows (T1410, 7 Dec 2026).
+   One window builder (S.modal) and the windows built on it: new sheet, sheet options, column settings, a yes or no question, and the file steps (download, open).
+   All text goes in through textContent. While a window is open the rest of the page is inert, so the "/" search key and the Tab key cannot reach it. Escape closes the window. */
+(function () {
+  var S = M.SH = M.SH || {};
+  var h = M.h;
+  var today = function () { var d = new Date(), p = function (n) { return (n < 10 ? '0' : '') + n; }; return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()); };
+  S.today = today;
+  S.ico = function (d) { return M.s('svg', { class: 'ic', 'aria-hidden': 'true', viewBox: '0 0 24 24' }, [M.s('g', { fill: 'none', stroke: 'currentColor', 'stroke-width': '1.7', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, [M.s('path', { d: d })])]); };
+  S.ICONS = { plus: 'M12 5v14M5 12h14', undo: 'M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3', trash: 'M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12', up: 'M12 15V4M7.5 8.5L12 4l4.5 4.5M5 19.5h14', down: 'M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19.5h14', more: 'M5 12h.01M12 12h.01M19 12h.01' };
+  S.btn = function (text, icon, cls, fn, label) {
+    return h('button', { type: 'button', class: 'btn' + (cls ? ' ' + cls : ''), 'aria-label': label || null, onclick: fn }, [icon ? S.ico(S.ICONS[icon]) : null, h('span', { class: 'bt', text: text })]);
+  };
+
+  /* ---------------------------------------------------------------- the window */
+  var open = null;
+  S.modalOpen = function () { return !!open; };
+  S.modal = function (title, body, buttons, opts) {
+    var chain = open ? open.opener : null;
+    if (open) open.close(true);
+    opts = opts || {};
+    var opener = chain || document.activeElement, id = 'sh-dlg-' + Math.random().toString(36).slice(2, 7), held = [];
+    var foot = h('div', { class: 'sh-dfoot' }), dlg, root;
+    var api = { opener: opener, close: function (quiet) {
+      if (!root || !root.parentNode) return;
+      root.parentNode.removeChild(root); document.removeEventListener('keydown', key, true);
+      held.forEach(function (el) { el.removeAttribute('inert'); }); open = null;
+      if (!quiet) { var back = opener && opener.isConnected && opener.focus ? opener : document.getElementById('main'); if (back && back.focus) { try { back.focus({ preventScroll: true }); } catch (e) { /* nothing */ } } }
+      if (opts.onClose) opts.onClose();
+    } };
+    (buttons || []).forEach(function (b) {
+      var el = h('button', { type: 'button', class: 'btn' + (b.kind ? ' sh-' + b.kind : ''), text: b.text });
+      el.addEventListener('click', function () { if (b.run && b.run(api) === false) return; if (!b.keep) api.close(); });
+      if (b.kind === 'pri' || b.kind === 'danger') api.main = el;
+      foot.appendChild(el);
+    });
+    dlg = h('div', { class: 'sh-dlg', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': id, tabindex: '-1' }, [h('h3', { id: id, text: title }), h('div', { class: 'sh-dbody' }, body), foot]);
+    root = h('div', { class: 'sh-ov' }, [dlg]);
+    root.addEventListener('mousedown', function (e) { if (e.target === root) api.close(); });
+    Array.prototype.forEach.call(document.body.children, function (el) { if (el !== root && !el.hasAttribute('inert')) { el.setAttribute('inert', ''); held.push(el); } });
+    document.body.appendChild(root);
+    function key(e) {
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); api.close(); return; }
+      if (e.key === 'Enter' && api.main && e.target && e.target.tagName === 'INPUT' && !e.isComposing) { e.preventDefault(); api.main.click(); return; }
+      if (e.key !== 'Tab') return;
+      var items = Array.prototype.filter.call(dlg.querySelectorAll('button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled])'), function (n) { return n.offsetParent !== null; });
+      if (!items.length) return;
+      var first = items[0], last = items[items.length - 1];
+      if (e.shiftKey && (document.activeElement === first || document.activeElement === dlg)) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
+    document.addEventListener('keydown', key, true);
+    open = api;
+    var f = opts.focus ? dlg.querySelector(opts.focus) : dlg.querySelector('input, select, textarea, .sh-dfoot button');
+    (f || dlg).focus({ preventScroll: true });
+    return api;
+  };
+  var field = function (label, control, note) { return h('div', { class: 'sh-fld' }, [h('label', { text: label }), control, note ? h('p', { class: 'sh-fnote', text: note }) : null]); };
+  S.confirm = function (title, text, label, run) {
+    return S.modal(title, [h('p', { text: text })], [{ text: 'Cancel' }, { text: label, kind: 'danger', run: run }]);
+  };
+
+  /* ---------------------------------------------------------------- new sheet: start from one of her own layouts */
+  S.templateList = function (done) {
+    var list = h('div', { class: 'sh-pick' });
+    ['complaints', 'recurring', 'blank'].forEach(function (k) {
+      var t = S.TEMPLATES[k];
+      list.appendChild(h('button', { type: 'button', class: 'sh-opt', onclick: function () {
+        if (S.data.sheets.length >= S.MAX_SHEETS) { if (open) open.close(true); done({ msg: 'That is the most sheets this page keeps (' + S.MAX_SHEETS + '). Delete one first.' }); return; }
+        S.snap(); S.add(S.fromTemplate(k)); S.saveSoon(); if (open) open.close(true); done({});
+      } }, [h('span', { class: 'sh-opt-t', text: t.label }), h('span', { class: 'sh-opt-h', text: t.hint })]));
+    });
+    return list;
+  };
+  S.newSheetDialog = function (done) {
+    S.modal('New sheet', [h('p', { class: 'sh-fnote', text: 'Pick a layout. You can rename it and change every column afterwards.' }), S.templateList(done)], [{ text: 'Cancel' }]);
+  };
+
+  /* ---------------------------------------------------------------- sheet options: rename, copy, download, delete */
+  S.sheetDialog = function (sh, done) {
+    var name = h('input', { type: 'text', value: sh.name, maxlength: '80', 'aria-label': 'Sheet name', autocomplete: 'off' });
+    var tools = h('div', { class: 'sh-row' }, [
+      S.btn('Download this sheet', 'down', '', function () { S.downloadCsv(sh); }),
+      S.btn('Make a copy', 'plus', '', function () {
+        if (S.data.sheets.length >= S.MAX_SHEETS) { open.close(); done({ msg: 'That is the most sheets this page keeps (' + S.MAX_SHEETS + ').' }); return; }
+        S.snap(); var c = JSON.parse(JSON.stringify(sh)); c.name = (sh.name + ' copy').slice(0, 80); var taken = {}; S.data.sheets.forEach(function (x) { taken[x.id] = 1; }); c.id = S.freshId(taken); S.data.sheets.push(c); S.data.active = c.id; S.saveSoon(); open.close(true); done({});
+      })
+    ]);
+    S.modal('Sheet options', [field('Sheet name', name), field('Take a copy out', tools, 'The file opens in Excel and Google Sheets. Tamil letters stay as they are.'),
+      h('div', { class: 'sh-danger' }, [S.btn('Delete this sheet', 'trash', 'sh-danger-btn', function () {
+        open.close(true);
+        S.confirm('Delete "' + sh.name + '"?', 'It has ' + sh.rows.length + ' row' + (sh.rows.length === 1 ? '' : 's') + '. You can bring it back with Undo until you close this page, so download it first if you want to be safe.', 'Delete sheet', function () {
+          S.snap(); var i = S.data.sheets.indexOf(sh); S.data.sheets.splice(i, 1);
+          var next = S.data.sheets[Math.min(i, S.data.sheets.length - 1)]; S.data.active = next ? next.id : ''; S.saveSoon(); done({ msg: 'Sheet "' + sh.name + '" deleted.', undo: true });
+        });
+      })])],
+    [{ text: 'Cancel' }, { text: 'Save name', kind: 'pri', run: function () {
+      var v = name.value.trim(); if (!v) { name.focus(); return false; }
+      if (v !== sh.name) { S.snap(); sh.name = v.slice(0, 80); S.saveSoon(); } done({});
+    } }]);
+  };
+
+  /* ---------------------------------------------------------------- column settings */
+  S.colDialog = function (sh, col, done, fresh) {      /* fresh: a new column that is added only when Save is pressed */
+    var name = h('input', { type: 'text', value: col.name, maxlength: '120', 'aria-label': 'Column name', autocomplete: 'off' });
+    var type = h('select', { 'aria-label': 'What goes in this column' }, Object.keys(S.TYPES).map(function (k) { return h('option', { value: k, text: { text: 'Text: words and numbers', choice: 'Dropdown: pick from a list (for example Open, Closed)', date: 'Date: dd/mm/yyyy' }[k], selected: k === col.type }); }));
+    var wide = h('select', { 'aria-label': 'Column width' }, Object.keys(S.WIDTH_WORDS).map(function (k) { return h('option', { value: k, text: S.WIDTH_WORDS[k], selected: k === col.w }); }));
+    var opts = h('textarea', { rows: '5', 'aria-label': 'The choices, one on each line', placeholder: 'Open\nIn progress\nClosed' });
+    opts.value = col.opts.join('\n');
+    var optBox = field('The choices, one on each line', opts, 'Cells that already hold other words keep them. A choice you remove here stays visible in the cells that use it.');
+    var fill = S.btn('Use what is already typed here', null, 'sm', function () { var d = S.distinct(sh, col); if (!d.length) { fill.disabled = true; fill.querySelector('.bt').textContent = 'Nothing short enough to use'; return; } opts.value = d.join('\n'); });
+    optBox.appendChild(fill);
+    var sync = function () { optBox.hidden = type.value !== 'choice'; };
+    type.addEventListener('change', sync); sync();
+    var at = sh.cols.indexOf(col), body;
+    var move = h('div', { class: 'sh-row' }, [
+      S.btn('Move left', null, 'sm', function () { if (at > 0) { S.snap(); sh.cols.splice(at, 1); sh.cols.splice(at - 1, 0, col); S.saveSoon(); open.close(true); done({}); } }),
+      S.btn('Move right', null, 'sm', function () { if (at < sh.cols.length - 1) { S.snap(); sh.cols.splice(at, 1); sh.cols.splice(at + 1, 0, col); S.saveSoon(); open.close(true); done({}); } })
+    ]);
+    move.children[0].disabled = at === 0; move.children[1].disabled = at === sh.cols.length - 1;
+    var place = field('Place in the sheet', move);
+    var used = sh.rows.filter(function (r) { return r.v[col.id]; }).length;
+    var del = h('div', { class: 'sh-danger' }, [S.btn('Delete this column', 'trash', 'sh-danger-btn', function () {
+      open.close(true);
+      var go = function () { S.snap(); sh.cols.splice(sh.cols.indexOf(col), 1); sh.rows.forEach(function (r) { delete r.v[col.id]; }); if (S.view && S.ui && S.ui.sort && S.ui.sort.col === col.id) S.ui.sort = null; if (S.ui && S.ui.pick) delete S.ui.pick[col.id]; S.saveSoon(); done({ msg: 'Column "' + col.name + '" deleted.', undo: true }); };
+      if (!used) { go(); return; }
+      S.confirm('Delete the column "' + col.name + '"?', used + ' row' + (used === 1 ? ' has' : 's have') + ' something typed in it. You can bring it back with Undo until you close this page.', 'Delete column', function () { go(); });
+    })]);
+    body = fresh ? [field('Column name', name), field('Kind of column', type), optBox, field('Width', wide)] : [field('Column name', name), field('Kind of column', type), optBox, field('Width', wide), place, del];
+    S.modal(fresh ? 'New column' : 'Column settings', body,
+      [{ text: 'Cancel' }, { text: 'Save', kind: 'pri', run: function () {
+        var v = name.value.trim(); if (!v) { name.focus(); return false; }
+        var list = []; opts.value.split('\n').forEach(function (x) { x = x.trim().slice(0, 80); if (x && list.indexOf(x) < 0 && list.length < 30) list.push(x); });
+        if (type.value === 'choice' && !list.length) { opts.focus(); optBox.querySelector('.sh-fnote').textContent = 'Type at least one choice, one on each line.'; return false; }
+        S.snap(); if (fresh) sh.cols.push(col); col.name = v.slice(0, 120); col.type = type.value; col.w = wide.value; col.opts = type.value === 'choice' ? list : col.opts; S.saveSoon(); done({});
+      } }]);
+  };
+
+  /* ---------------------------------------------------------------- files: download one sheet, download everything (a backup), open a file */
+  var fileSafe = function (s) { return String(s || 'sheet').replace(/[\\\/:*?"<>|\s]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 60) || 'sheet'; };
+  S.downloadCsv = function (sh) { M.saveBlob(new Blob([S.csv(sh)], { type: 'text/csv;charset=utf-8' }), 'mazo_' + fileSafe(sh.name) + '_' + today() + '.csv'); };
+  S.downloadAll = function () {
+    var o = { app: 'mazo-sheets', v: 1, saved: today(), active: S.data.active, sheets: S.data.sheets };
+    M.saveBlob(new Blob([JSON.stringify(o, null, 1)], { type: 'application/json;charset=utf-8' }), 'mazo_sheets_backup_' + today() + '.json');
+    S.data.backup = today(); S.save();
+  };
+  /* reads a chosen file. A backup file adds its sheets beside the others; a CSV file becomes one new sheet. Nothing is replaced. */
+  S.openFile = function (file, done) {
+    if (!file) return;
+    if (file.size > 4 * 1024 * 1024) { done({ msg: 'That file is bigger than 4 MB. This page is made for small tables; split it in Excel first.' }); return; }
+    file.text().then(function (text) {
+      var isJson = /\.json$/i.test(file.name) || /^\s*\{/.test(text);
+      if (isJson) {
+        var o; try { o = JSON.parse(text); } catch (e) { done({ msg: 'That file could not be read as a sheets backup.' }); return; }
+        var taken = {}; S.data.sheets.forEach(function (s) { taken[s.id] = 1; });
+        var got = S.clean(o, taken);
+        if (!got.sheets.length) { done({ msg: 'That file holds no sheets.' }); return; }
+        var room = S.MAX_SHEETS - S.data.sheets.length;
+        if (got.sheets.length > room) { done({ msg: 'There is room for ' + room + ' more sheets and that file has ' + got.sheets.length + '. Delete a few sheets first.' }); return; }
+        S.snap(); got.sheets.forEach(function (s) { S.data.sheets.push(s); }); S.data.active = got.sheets[0].id; S.saveSoon();
+        done({ msg: got.sheets.length + ' sheet' + (got.sheets.length === 1 ? '' : 's') + ' added from the backup.' });
+        return;
+      }
+      if (S.data.sheets.length >= S.MAX_SHEETS) { done({ msg: 'That is the most sheets this page keeps (' + S.MAX_SHEETS + '). Delete one first.' }); return; }
+      var r = S.fromCsv(file.name.replace(/\.[a-z0-9]+$/i, ''), text);
+      if (r.err) { done({ msg: r.err }); return; }
+      S.snap(); S.add(r.sheet); S.saveSoon();
+      done({ msg: 'Opened "' + r.sheet.name + '" with ' + r.sheet.rows.length + ' rows.' + (r.bad ? ' Some letters could not be read. In Excel use Save As, then "CSV UTF-8", and open it again.' : ''), warn: !!r.bad });
+    }, function () { done({ msg: 'That file could not be read.' }); });
+  };
+})();
+
+/* mazo dashboard: the SHEETS page, the data side (T1410, 7 Dec 2026).
+   Owner, 7 Dec 13:32: "Would be nice if she could input stuff here. Like a excel but on dashboard itself. She should have ability to add or delete sheets, edit content etc ...
+   this wont be automation but for madhu to manually use like a excel ... her message is in tamil + english." Madhu's own words: "ipo i have made a lot of excelsheets for all this,
+   dashboard le irundha it would be convenient".
+
+   WHERE THE SHEETS LIVE. The hosted dashboard is a static site (GitHub Pages) with no server, and its security policy blocks every request to the outside (template.html, default-src 'none').
+   So the sheets are stored in THIS browser (localStorage, key mazo-sheets-v1) on the device Madhu types on. They are not sent anywhere, so they are not on the shop Sheet and not on her other devices.
+   Safeguards that make that safe enough: Undo (the last 40 changes, kept until the page is closed), a download of one sheet as CSV (opens in Excel and Google Sheets, UTF-8 so Tamil survives),
+   a download of ALL sheets as one backup file, and a way to open a CSV or a backup file again. Opening a backup never replaces anything: its sheets are added beside the others.
+   Sign out of the dashboard does not clear the sheets (it only deletes the unlock keys), so a locked screen does not lose work.
+   RULE for the page text: never ask for customer names, phones or addresses here. An order reference is fine.
+
+   Shape:  S.data = { v: 1, active: sheetId, backup: 'yyyy-mm-dd of the last download or empty', sheets: [ { id, name, cols: [ { id, name, type: text|choice|date, w: s|m|l, opts: [] } ], rows: [ { id, v: { colId: 'text' } } ] } ] }
+   Every value is a string. The page that draws it is dashboard_92_sheets_view.js. */
+(function () {
+  var S = M.SH = M.SH || {};
+  var KEY = S.KEY = 'mazo-sheets-v1';
+  S.TYPES = { text: 'Text', choice: 'Dropdown', date: 'Date' };
+  S.WIDTHS = { s: 140, m: 220, l: 340 };
+  S.WIDTH_WORDS = { s: 'Narrow', m: 'Medium', l: 'Wide' };
+  S.MAX_SHEETS = 60; S.MAX_COLS = 40; S.MAX_ROWS = 1000;
+  S.data = { v: 1, active: '', backup: '', sheets: [] };
+  S.undo = [];
+  S.loaded = false;
+
+  var uid = function (used) { var id; do { id = Math.random().toString(36).slice(2, 8); } while (used && used[id]); if (used) used[id] = 1; return id; };
+  var idOk = function (v) { return typeof v === 'string' && /^[A-Za-z0-9_-]{1,40}$/.test(v) ? v : ''; };
+  var str = function (v, max) { return typeof v === 'string' ? v.slice(0, max || 20000) : (typeof v === 'number' ? String(v) : ''); };
+
+  /* ---------------------------------------------------------------- read, check, save */
+  /* turns anything (the stored text, a backup file, an undo step) into a clean copy: wrong types are dropped, ids are made unique, nothing can run as code. `taken` = sheet ids that must not be reused. */
+  S.clean = function (o, taken) {
+    var out = { v: 1, active: '', backup: '', sheets: [] }, used = {};
+    if (!o || typeof o !== 'object' || !Array.isArray(o.sheets)) return out;
+    if (typeof o.backup === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(o.backup)) out.backup = o.backup;
+    o.sheets.slice(0, S.MAX_SHEETS).forEach(function (s) {
+      if (!s || !Array.isArray(s.cols) || !Array.isArray(s.rows)) return;
+      var sid = idOk(s.id), cu = {}, ru = {};
+      if (!sid || used[sid] || (taken && taken[sid])) sid = uid(taken ? Object.assign({}, used, taken) : used);
+      used[sid] = 1;
+      var cols = s.cols.slice(0, S.MAX_COLS).map(function (c, i) {
+        c = c || {};
+        var cid = idOk(c.id); if (!cid || cu[cid]) cid = uid(cu); cu[cid] = 1;
+        var type = S.TYPES[c.type] ? c.type : 'text', opts = [];
+        (Array.isArray(c.opts) ? c.opts : []).forEach(function (x) { x = str(x, 80).trim(); if (x && opts.indexOf(x) < 0 && opts.length < 30) opts.push(x); });
+        return { id: cid, name: str(c.name, 120).trim() || 'Column ' + (i + 1), type: type, w: S.WIDTHS[c.w] ? c.w : 'm', opts: opts };
+      });
+      var rows = s.rows.slice(0, S.MAX_ROWS).map(function (r) {
+        r = r || {};
+        var rid = idOk(r.id); if (!rid || ru[rid]) rid = uid(ru); ru[rid] = 1;
+        var v = {}; cols.forEach(function (c) { var x = r.v && r.v[c.id]; if (typeof x === 'string' && x) v[c.id] = x.slice(0, 20000); });
+        return { id: rid, v: v };
+      });
+      out.sheets.push({ id: sid, name: str(s.name, 80).trim() || 'Sheet', cols: cols, rows: rows });
+    });
+    out.active = out.sheets.some(function (s) { return s.id === o.active; }) ? o.active : (out.sheets[0] ? out.sheets[0].id : '');
+    return out;
+  };
+  S.load = function () {
+    var raw = null;
+    try { raw = localStorage.getItem(KEY); S.storage = true; } catch (e) { S.storage = false; }
+    var parsed = null;
+    try { parsed = raw ? JSON.parse(raw) : null; } catch (e) {
+      parsed = null; S.broken = true;
+      try { localStorage.setItem(KEY + '-unreadable', raw); } catch (e2) { /* nothing more to do */ }      /* keep the text we could not read, so the next save cannot wipe it */
+    }
+    S.data = S.clean(parsed);
+    S.loaded = true;
+    return S.data;
+  };
+  S.save = function () {
+    clearTimeout(S.timer); S.timer = 0; S.dirty = false;
+    try { localStorage.setItem(KEY, JSON.stringify(S.data)); S.savedAt = new Date(); S.failed = false; S.storage = true; }
+    catch (e) { S.failed = true; }
+    if (S.afterSave) S.afterSave();
+    return !S.failed;
+  };
+  S.saveSoon = function () { S.dirty = true; clearTimeout(S.timer); S.timer = setTimeout(S.save, 400); };
+  S.flush = function () { if (S.dirty) S.save(); };
+  window.addEventListener('pagehide', S.flush);
+  window.addEventListener('hashchange', S.flush);
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') S.flush(); });
+  window.addEventListener('storage', function (e) { if (e.key === KEY) { S.loaded = false; if (S.onExternal) S.onExternal(); } });
+
+  /* ---------------------------------------------------------------- undo (the last 40 steps, in memory) */
+  S.pushUndo = function (json) { S.undo.push(json); if (S.undo.length > 40) S.undo.shift(); };
+  S.snap = function () { S.pushUndo(JSON.stringify(S.data)); };
+  S.undoOne = function () {
+    var j = S.undo.pop(); if (!j) return false;
+    var keep = S.data.active;
+    try { S.data = S.clean(JSON.parse(j)); } catch (e) { return false; }
+    if (S.data.sheets.some(function (s) { return s.id === keep; })) S.data.active = keep;
+    return true;
+  };
+
+  /* ---------------------------------------------------------------- the sheets */
+  S.freshId = function (used) { return uid(used); };
+  S.sheet = function () { for (var i = 0; i < S.data.sheets.length; i++) if (S.data.sheets[i].id === S.data.active) return S.data.sheets[i]; return null; };
+  S.ids = function (sh) { var u = {}; sh.cols.forEach(function (c) { u[c.id] = 1; }); sh.rows.forEach(function (r) { u[r.id] = 1; }); return u; };
+  S.newRow = function (sh) { return { id: uid(S.ids(sh)), v: {} }; };
+  S.newCol = function (sh, name, type, w, opts) { return { id: uid(S.ids(sh)), name: name || 'Column ' + (sh.cols.length + 1), type: type || 'text', w: w || 'm', opts: opts || [] }; };
+  S.firstChoice = function (sh) { for (var i = 0; i < sh.cols.length; i++) if (sh.cols[i].type === 'choice' && sh.cols[i].opts.length) return sh.cols[i]; return null; };
+  S.add = function (sh) { S.data.sheets.push(sh); S.data.active = sh.id; return sh; };
+  /* what the grid shows: the rows that pass the filter box and the "show only" picks, in the chosen sort order. This is a VIEW: the stored order of the rows is never changed by it.
+     ui = { q: 'text', pick: { colId: 'value' }, sort: { col, dir } }. Each item is { r: row, n: its place in the sheet (1 based) }. */
+  S.view = function (sh, ui) {
+    var q = String(ui.q || '').trim().toLocaleLowerCase(), pick = ui.pick || {}, out = [];
+    sh.rows.forEach(function (r, i) {
+      var ok = Object.keys(pick).every(function (k) { return !pick[k] || (r.v[k] || '') === pick[k]; });
+      if (ok && q) ok = sh.cols.some(function (c) { return String(r.v[c.id] || '').toLocaleLowerCase().indexOf(q) >= 0; });
+      if (ok) out.push({ r: r, n: i + 1 });
+    });
+    if (ui.sort && sh.cols.some(function (c) { return c.id === ui.sort.col; })) {
+      var cmp = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' }), k = ui.sort.col, sign = ui.sort.dir === 'desc' ? -1 : 1;
+      var isDate = sh.cols.some(function (c) { return c.id === k && c.type === 'date'; });
+      var key = function (r) { var v = r.v[k] || ''; if (isDate && M.dpParse) { var p = M.dpParse(v); return p.iso || ''; } return v; };      /* a date sorts by the day, not by its letters */
+      out.sort(function (a, b) {
+        var x = key(a.r), y = key(b.r);
+        if (!x && !y) return a.n - b.n;
+        if (!x) return 1; if (!y) return -1;      /* blank cells always last */
+        return sign * cmp.compare(x, y) || a.n - b.n;
+      });
+    }
+    return out;
+  };
+  /* the distinct short values of a column: used to start a dropdown from what is already typed */
+  S.distinct = function (sh, c) {
+    var seen = [], tooMany = false;
+    sh.rows.forEach(function (r) { var v = (r.v[c.id] || '').trim(); if (v && v.length <= 40 && seen.indexOf(v) < 0) { if (seen.length >= 12) tooMany = true; else seen.push(v); } });
+    return tooMany ? [] : seen;
+  };
+
+  /* ---------------------------------------------------------------- the two ready made sheets (her Excel files) and a blank one. Empty rows only: no real complaint text is stored here. */
+  S.TEMPLATES = {
+    complaints: {
+      label: 'Customer complaint and root cause log', hint: 'Complaint, root cause, what was done now, what stops it next time, status.', name: 'Customer complaints', ids: 'CC-',
+      cols: [['Complaint ID', 'text', 's'], ['Product / Style', 'text', 'm'], ['Customer complaint', 'text', 'l'], ['Root cause', 'text', 'l'], ['Immediate corrective action', 'text', 'l'], ['Preventive action', 'text', 'l'], ['Status', 'choice', 's', ['Open', 'In progress', 'Closed']], ['Date / Order reference', 'text', 'm']], rows: 3
+    },
+    recurring: {
+      label: 'Recurring issues and process actions', hint: 'Problems that keep coming back, the evidence, the fix in the process, priority.', name: 'Recurring issues',
+      cols: [['Recurring issue', 'text', 'l'], ['Evidence in complaint log', 'text', 'l'], ['Process action', 'text', 'l'], ['Priority', 'choice', 's', ['High', 'Medium', 'Low']]], rows: 3
+    },
+    blank: { label: 'Blank sheet', hint: 'Three empty columns and five empty rows. Rename and add what you need.', name: 'New sheet', cols: [['Column 1', 'text', 'm'], ['Column 2', 'text', 'm'], ['Column 3', 'text', 'm']], rows: 5 }
+  };
+  S.fromTemplate = function (key) {
+    var t = S.TEMPLATES[key] || S.TEMPLATES.blank, taken = {}, sh;
+    S.data.sheets.forEach(function (s) { taken[s.id] = 1; });
+    sh = { id: uid(taken), name: t.name, cols: [], rows: [] };
+    t.cols.forEach(function (c) { sh.cols.push(S.newCol(sh, c[0], c[1], c[2], c[3])); });
+    for (var i = 0; i < t.rows; i++) {
+      var r = S.newRow(sh);
+      if (t.ids) r.v[sh.cols[0].id] = t.ids + ('00' + (i + 1)).slice(-3);
+      sh.rows.push(r);
+    }
+    return sh;
+  };
+
+  /* ---------------------------------------------------------------- CSV: out (a file Excel and Google Sheets open) and in (a file saved from them) */
+  var csvCell = function (v) {
+    var s = String(v == null ? '' : v);
+    if (/^[=+@\t\r-]/.test(s) && isNaN(Number(s))) s = "'" + s;      /* text that starts like a formula stays text when opened in a spreadsheet */
+    return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  };
+  S.csv = function (sh) {
+    var lines = [sh.cols.map(function (c) { return csvCell(c.name); }).join(',')];
+    sh.rows.forEach(function (r) { lines.push(sh.cols.map(function (c) { return csvCell(r.v[c.id] || ''); }).join(',')); });
+    return '\uFEFF' + lines.join('\r\n') + '\r\n';      /* the first mark tells Excel the file is UTF-8, so Tamil letters survive */
+  };
+  S.parseCsv = function (text, force) {
+    text = String(text).replace(/^\uFEFF/, '');
+    var cnt = { ',': 0, ';': 0, '\t': 0 }, q = false, i, c, d = ',';
+    for (i = 0; i < text.length && text.charAt(i) !== '\n'; i++) { c = text.charAt(i); if (c === '"') q = !q; else if (!q && cnt[c] != null) cnt[c]++; }
+    if (cnt[';'] > cnt[d]) d = ';'; if (cnt['\t'] > cnt[d]) d = '\t';
+    if (force) d = force;
+    var rows = [], row = [], cell = '', inq = false;
+    for (i = 0; i < text.length; i++) {
+      c = text.charAt(i);
+      if (inq) { if (c === '"') { if (text.charAt(i + 1) === '"') { cell += '"'; i++; } else inq = false; } else cell += c; }
+      else if (c === '"' && cell === '') inq = true;
+      else if (c === d) { row.push(cell); cell = ''; }
+      else if (c === '\n' || c === '\r') { if (c === '\r' && text.charAt(i + 1) === '\n') i++; row.push(cell); rows.push(row); row = []; cell = ''; }
+      else cell += c;
+    }
+    if (cell !== '' || row.length) { row.push(cell); rows.push(row); }
+    return rows;
+  };
+  /* a file saved as CSV becomes a sheet: the first line is the column names. A column called Status or Priority with a few distinct short values becomes a dropdown. */
+  S.fromCsv = function (name, text) {
+    var rows = S.parseCsv(text);
+    while (rows.length && rows[rows.length - 1].every(function (x) { return !String(x).trim(); })) rows.pop();
+    if (!rows.length) return { err: 'That file is empty.' };
+    var n = rows.reduce(function (m, r) { return Math.max(m, r.length); }, 0);
+    if (n > S.MAX_COLS || rows.length - 1 > S.MAX_ROWS) return { err: 'That file is bigger than this page is made for (up to ' + S.MAX_COLS + ' columns and ' + S.MAX_ROWS + ' rows). Split it in Excel first.' };
+    var taken = {}; S.data.sheets.forEach(function (s) { taken[s.id] = 1; });
+    var sh = { id: uid(taken), name: String(name || 'Opened file').slice(0, 80), cols: [], rows: [] }, j;
+    for (j = 0; j < n; j++) {
+      var c = S.newCol(sh, String(rows[0][j] || '').trim() || 'Column ' + (j + 1), 'text', 'm', []);
+      var vals = rows.slice(1).map(function (r) { return String(r[j] || '').trim(); }), seen = [];
+      vals.forEach(function (v) { if (v && seen.indexOf(v) < 0) seen.push(v); });
+      var longest = vals.reduce(function (m, v) { return Math.max(m, v.length); }, 0);
+      if (/status|priority/i.test(c.name) && seen.length && seen.length <= 8 && seen.every(function (v) { return v.length <= 30; })) { c.type = 'choice'; c.opts = seen; }
+      c.w = longest > 60 ? 'l' : (longest <= 14 ? 's' : 'm');
+      sh.cols.push(c);
+    }
+    rows.slice(1).forEach(function (r) {
+      var row = S.newRow(sh);
+      sh.cols.forEach(function (c, k) { var v = String(r[k] == null ? '' : r[k]); if (v.trim()) row.v[c.id] = v; });
+      sh.rows.push(row);
+    });
+    return { sheet: sh, bad: /\uFFFD/.test(text) };
+  };
+})();
+
+/* mazo dashboard: the SHEETS page, the drawing (T1410, 7 Dec 2026). The data and its safeguards are in dashboard_92_sheets_store.js, the windows in dashboard_92_sheets_dialogs.js.
+   Owner, 7 Dec: "like a excel but on dashboard itself. She should have ability to add or delete sheets, edit content etc ... not automation, for madhu to manually use like a excel".
+   The page: a status line, one row of buttons, one tab per sheet, a filter row, then the grid. Typing in a cell never redraws the page (so the cursor never jumps); adding, deleting, sorting and
+   changing a column redraw the grid only. Rows show 100 at a time. Sorting and the filter only change what is SHOWN, never the order stored.
+   Keys: Tab and Shift+Tab move between cells. Enter moves to the cell below on a computer (Shift+Enter or Alt+Enter adds a new line inside the cell); on a phone Enter adds a new line, because there
+   is no Shift key. While Tamil is being composed, Enter is left alone. The "/" search key does not fire while typing (dashboard_09_search.js). */
+(function () {
+  var S = M.SH, h = M.h;
+  var group = M.GROUPS.filter(function (g) { return g[0] === 'Operations'; })[0];
+  if (group && group[1].indexOf('sheets') < 0) group[1].push('sheets');
+  M.sp('sheets', 'Sheets', 'Sheets', 'Your own tables, like Excel. Add sheets, rows and columns and type in them. Nothing here comes from the shop data.', [], { dates: false, noDates: 'This page holds your own notes, so it has no date range.' });
+  M.ORDER.push('sheets');
+
+  S.ui = { q: '', pick: {}, sort: null, limit: 100 };
+  var root = null, statusEl = null, msgEl = null, coarse = function () { return window.matchMedia && window.matchMedia('(pointer: coarse)').matches; };
+  var SORT_WORD = { asc: 'ascending', desc: 'descending' };
+
+  /* ---------------------------------------------------------------- status and messages */
+  S.paintStatus = function () {
+    if (!statusEl || !statusEl.isConnected) return;
+    var bad = S.storage === false || S.failed, t;
+    if (S.storage === false) t = 'This browser does not allow saving, so your sheets will be lost when you close the page. Download a backup before you leave.';
+    else if (S.failed) t = 'Could not save here (the browser is full or blocks it). Download a backup now so nothing is lost.';
+    else if (S.dirty) t = 'Saving...';
+    else t = 'Saved in this browser' + (S.savedAt ? ' at ' + ('0' + S.savedAt.getHours()).slice(-2) + ':' + ('0' + S.savedAt.getMinutes()).slice(-2) : '') + '.';
+    var any = S.data.sheets.some(function (s) { return s.rows.length; });
+    var old = S.data.backup && (Date.now() - new Date(S.data.backup + 'T00:00:00').getTime()) > 14 * 864e5;
+    t += any ? (S.data.backup ? ' Last backup downloaded ' + M.fd(S.data.backup) + '.' : ' No backup downloaded yet.') : '';
+    statusEl.textContent = t; statusEl.classList.toggle('warn', bad || (any && (!S.data.backup || old)));
+  };
+  S.afterSave = S.paintStatus;
+  var say = S.say = function (res) {
+    res = res || {};
+    if (msgEl && msgEl.isConnected) {
+      M.clear(msgEl); msgEl.classList.toggle('warn', !!res.warn);
+      if (res.msg) {
+        msgEl.appendChild(h('span', { text: res.msg }));
+        if (res.undo) msgEl.appendChild(h('button', { type: 'button', class: 'link', text: 'Undo', onclick: function () { doUndo(); } }));
+      }
+    }
+  };
+  var doUndo = function () { if (S.undoOne()) { S.saveSoon(); S.redraw(); say({ msg: 'Undone.' }); } };
+  var after = function (res) { S.redraw(); say(res); };
+  var visibleRows = function () { return S.view(S.sheet(), S.ui); };
+
+  /* ---------------------------------------------------------------- a cell */
+  var grow = function (ta) { ta.style.height = 'auto'; ta.style.height = (ta.scrollHeight + 2) + 'px'; };
+  var below = function (el, dir) {
+    var td = el.closest('td'), tr = td && td.parentNode, next = tr && (dir > 0 ? tr.nextElementSibling : tr.previousElementSibling);
+    if (!next) return false;
+    var idx = Array.prototype.indexOf.call(tr.children, td), t = next.children[idx] && next.children[idx].querySelector('.sh-c');
+    if (!t) return false; t.focus(); if (t.select && t.tagName === 'TEXTAREA') { t.setSelectionRange(t.value.length, t.value.length); } return true;
+  };
+  var cell = function (sh, col, row, n) {
+    var label = col.name + ', row ' + n, el, snapped = false;
+    var edit = function (v) {
+      if (!snapped) { S.snap(); snapped = true; }
+      if (v === '') delete row.v[col.id]; else row.v[col.id] = v.slice(0, 20000);
+      S.saveSoon(); S.paintStatus();
+    };
+    if (col.type === 'choice') {
+      var cur = row.v[col.id] || '', opts = col.opts.slice();
+      if (cur && opts.indexOf(cur) < 0) opts.push(cur);      /* a value that is no longer a choice stays visible */
+      el = h('select', { class: 'sh-c sh-sel', 'aria-label': label }, [h('option', { value: '', text: '' })].concat(opts.map(function (o) { return h('option', { value: o, text: o, selected: o === cur }); })));
+      el.addEventListener('change', function () { edit(el.value); snapped = false; });
+      return el;
+    }
+    if (col.type === 'date') {
+      el = h('input', { type: 'text', class: 'sh-c', inputmode: 'numeric', autocomplete: 'off', placeholder: 'dd/mm/yyyy', 'aria-label': label + ', date as dd/mm/yyyy', value: row.v[col.id] || '' });
+      el.addEventListener('input', function (e) { if (M.dpMask) M.dpMask(el, e.inputType ? e.inputType.indexOf('delete') < 0 : true); edit(el.value); });
+      el.addEventListener('blur', function () {
+        snapped = false; var v = el.value.trim(); if (!v || !M.dpParse) { el.removeAttribute('aria-invalid'); return; }
+        var p = M.dpParse(v);
+        if (p.bad) { el.setAttribute('aria-invalid', 'true'); say({ msg: 'Row ' + n + ', ' + col.name + ': ' + p.why, warn: true }); }
+        else { el.removeAttribute('aria-invalid'); if (p.text !== el.value) { el.value = p.text; edit(p.text); snapped = false; } }
+      });
+    } else {
+      el = h('textarea', { class: 'sh-c', rows: '1', spellcheck: 'false', autocomplete: 'off', 'aria-label': label });
+      el.value = row.v[col.id] || '';
+      el.addEventListener('input', function () { edit(el.value); grow(el); });
+      el.addEventListener('blur', function () { snapped = false; });
+    }
+    el.addEventListener('keydown', function (e) {
+      if (e.key !== 'Enter' || e.isComposing || e.keyCode === 229) return;      /* a Tamil letter still being composed: leave Enter alone */
+      if (e.altKey && el.tagName === 'TEXTAREA') { e.preventDefault(); el.setRangeText('\n', el.selectionStart, el.selectionEnd, 'end'); el.dispatchEvent(new Event('input')); return; }
+      if (e.shiftKey || e.ctrlKey || e.metaKey || coarse()) return;
+      e.preventDefault(); below(el, 1);
+    });
+    return el;
+  };
+
+  /* ---------------------------------------------------------------- the grid */
+  var sortBtn = function (col) {
+    var on = S.ui.sort && S.ui.sort.col === col.id ? S.ui.sort.dir : '';
+    var b = h('button', { type: 'button', class: 'sh-sort' + (on ? ' on' : ''), 'aria-label': 'Sort by ' + col.name + (on ? ', now ' + SORT_WORD[on] + ', press to change' : ''),
+      onclick: function () { S.ui.sort = !on ? { col: col.id, dir: 'asc' } : on === 'asc' ? { col: col.id, dir: 'desc' } : null; S.ui.limit = 100; S.redraw(); } }, [S.ico(on === 'desc' ? 'M12 5v14M6.5 13.5L12 19l5.5-5.5' : on === 'asc' ? 'M12 19V5M6.5 10.5L12 5l5.5 5.5' : 'M8 4v16M4.5 16.5L8 20l3.5-3.5M16 20V4M12.5 7.5L16 4l3.5 3.5')]);
+    return b;
+  };
+  var gridEl = function (sh) {
+    if (!sh.cols.length) return M.empty('This sheet has no columns.', 'Use Add column to start.');
+    var rows = visibleRows(), shown = rows.slice(0, S.ui.limit);
+    var head = h('tr', null, [h('th', { scope: 'col', class: 'sh-no', 'aria-label': 'Row number' }, [h('span', { text: '#' })])].concat(sh.cols.map(function (c) {
+      var on = S.ui.sort && S.ui.sort.col === c.id ? S.ui.sort.dir : '';
+      return h('th', { scope: 'col', style: 'width:' + S.WIDTHS[c.w] + 'px;min-width:' + S.WIDTHS[c.w] + 'px', 'aria-sort': on ? SORT_WORD[on] : null }, [h('div', { class: 'sh-hd' }, [
+        h('button', { type: 'button', class: 'sh-hname', title: 'Column settings', 'aria-label': 'Column settings for ' + c.name, onclick: function () { S.colDialog(sh, c, after); } }, [h('span', { text: c.name })]), sortBtn(c)])]);
+    })));
+    var body = h('tbody');
+    shown.forEach(function (it) {
+      var tr = h('tr', null, [h('th', { scope: 'row', class: 'sh-no' }, [h('span', { class: 'sh-n', text: String(it.n) }),
+        h('button', { type: 'button', class: 'sh-del', 'aria-label': 'Delete row ' + it.n, title: 'Delete row', onclick: function () {
+          S.snap(); sh.rows.splice(sh.rows.indexOf(it.r), 1); S.saveSoon(); S.redraw(); say({ msg: 'Row ' + it.n + ' deleted.', undo: true });
+        } }, [S.ico(S.ICONS.trash)])])]);
+      sh.cols.forEach(function (c) { tr.appendChild(h('td', null, [cell(sh, c, it.r, it.n)])); });
+      body.appendChild(tr);
+    });
+    var tbl = h('table', { class: 'sh-grid' }, [h('caption', { class: 'sr-only', text: sh.name }), h('thead', null, [head]), body]);
+    var wrap = h('div', { class: 'sh-scroll', tabindex: '-1' }, [tbl]);
+    var out = [wrap];
+    if (!shown.length) out.push(M.empty(sh.rows.length ? 'No rows match.' : 'No rows yet.', sh.rows.length ? 'Clear the filter above to see every row.' : 'Use Add row.'));
+    if (rows.length > shown.length) out.push(S.btn('Show ' + Math.min(100, rows.length - shown.length) + ' more rows (' + (rows.length - shown.length) + ' hidden)', null, 'sm', function () { S.ui.limit += 100; S.redraw(); }));
+    return h('div', { class: 'sh-gridbox' }, out);
+  };
+
+  /* ---------------------------------------------------------------- tabs, filters, buttons */
+  var tabs = function () {
+    var list = h('div', { class: 'sh-tabs', role: 'tablist', 'aria-label': 'Your sheets' });
+    S.data.sheets.forEach(function (s) {
+      var on = s.id === S.data.active;
+      var t = h('button', { type: 'button', class: 'sh-tab', role: 'tab', id: 'sh-tab-' + s.id, 'aria-selected': on ? 'true' : 'false', 'aria-controls': 'sh-panel', tabindex: on ? '0' : '-1', title: s.name, text: s.name,
+        onclick: function () { if (S.data.active !== s.id) { S.data.active = s.id; S.ui = { q: '', pick: {}, sort: null, limit: 100 }; S.saveSoon(); S.redraw(); var n = document.getElementById('sh-tab-' + s.id); if (n) n.focus(); } },
+        onkeydown: function (e) {
+          var i = S.data.sheets.indexOf(s), j = e.key === 'ArrowRight' ? i + 1 : e.key === 'ArrowLeft' ? i - 1 : e.key === 'Home' ? 0 : e.key === 'End' ? S.data.sheets.length - 1 : -1;
+          if (j < 0 || j >= S.data.sheets.length) return; e.preventDefault(); document.getElementById('sh-tab-' + S.data.sheets[j].id).click();
+        } });
+      list.appendChild(t);
+    });
+    return list;
+  };
+  var filters = function (sh) {
+    var q = h('input', { type: 'search', class: 'tbl-q sh-q', placeholder: 'Find in this sheet', 'aria-label': 'Find in this sheet', autocomplete: 'off', value: S.ui.q });
+    var t = 0; q.addEventListener('input', function () { clearTimeout(t); t = setTimeout(function () { S.ui.q = q.value; S.ui.limit = 100; S.redrawGrid(); }, 200); });
+    var kids = [q];
+    sh.cols.filter(function (c) { return c.type === 'choice' && c.opts.length; }).slice(0, 3).forEach(function (c) {
+      var sel = h('select', { class: 'sh-pick-sel', 'aria-label': 'Show only: ' + c.name }, [h('option', { value: '', text: c.name + ': all' })].concat(c.opts.map(function (o) { return h('option', { value: o, text: c.name + ': ' + o, selected: S.ui.pick[c.id] === o }); })));
+      sel.addEventListener('change', function () { S.ui.pick[c.id] = sel.value; S.ui.limit = 100; S.redrawGrid(); });
+      kids.push(sel);
+    });
+    return h('div', { class: 'sh-filters' }, kids);
+  };
+  var addRow = function (sh) {
+    if (sh.rows.length >= S.MAX_ROWS) { say({ msg: 'A sheet keeps up to ' + S.MAX_ROWS + ' rows. Start another sheet for the rest.', warn: true }); return; }
+    if (!sh.cols.length) { say({ msg: 'Add a column first.', warn: true }); return; }
+    S.snap(); var r = S.newRow(sh); sh.rows.push(r); S.ui.q = ''; S.ui.pick = {}; S.ui.limit = Math.max(S.ui.limit, sh.rows.length); S.saveSoon(); S.redraw();
+    var last = root.querySelector('.sh-grid tbody tr:last-child .sh-c'); if (last) { last.focus(); last.scrollIntoView({ block: 'nearest' }); }
+    say({});
+  };
+  var addCol = function (sh) {
+    if (sh.cols.length >= S.MAX_COLS) { say({ msg: 'A sheet keeps up to ' + S.MAX_COLS + ' columns.', warn: true }); return; }
+    S.colDialog(sh, S.newCol(sh), after, true);
+  };
+  var fileInput = h('input', { type: 'file', accept: '.csv,.json,text/csv,application/json', hidden: true, 'aria-label': 'Choose a CSV file or a sheets backup to open', tabindex: '-1' });
+  fileInput.addEventListener('change', function () { var f = fileInput.files && fileInput.files[0]; fileInput.value = ''; S.openFile(f, after); });
+
+  /* ---------------------------------------------------------------- redraw */
+  S.redrawGrid = function () {
+    var box = root && root.querySelector('.sh-gridwrap'), sh = S.sheet();
+    if (!box || !sh) { S.redraw(); return; }
+    M.clear(box); box.appendChild(gridEl(sh)); size(); count(sh);
+  };
+  var count = function (sh) {
+    var c = root.querySelector('.sh-count'); if (!c) return;
+    var n = visibleRows().length;
+    c.textContent = (n === sh.rows.length ? sh.rows.length + ' row' + (sh.rows.length === 1 ? '' : 's') : n + ' of ' + sh.rows.length + ' rows') + ', ' + sh.cols.length + ' column' + (sh.cols.length === 1 ? '' : 's');
+  };
+  var size = function () { var a = Array.prototype.slice.call(root.querySelectorAll('textarea.sh-c')); var hs = a.map(function (t) { t.style.height = 'auto'; return t.scrollHeight + 2; }); a.forEach(function (t, i) { t.style.height = hs[i] + 'px'; }); };
+  S.redraw = function () {
+    if (!root || !root.isConnected) return;
+    var keep = root.querySelector('.sh-scroll'), top = keep ? keep.scrollTop : 0, left = keep ? keep.scrollLeft : 0;
+    M.clear(root);
+    var sh = S.sheet();
+    msgEl = h('div', { class: 'sh-msg', role: 'status', 'aria-live': 'polite' });
+    statusEl = h('p', { class: 'sh-status' });
+    var bar = h('div', { class: 'sh-bar' }, [
+      S.btn('New sheet', 'plus', '', function () { S.newSheetDialog(after); }),
+      S.btn('Undo', 'undo', '', doUndo), S.btn('Open a file', 'up', '', function () { fileInput.click(); }), S.btn('Download backup', 'down', '', function () { S.downloadAll(); S.paintStatus(); say({ msg: 'Backup downloaded. Keep the file somewhere safe.' }); }), fileInput
+    ]);
+    bar.children[1].disabled = !S.undo.length;
+    root.appendChild(statusEl); root.appendChild(bar); root.appendChild(msgEl);
+    if (S.broken) root.appendChild(M.note('The saved sheets could not be read. A copy of the unreadable text is kept in this browser. Tell Shanmu before you type anything new.', true));
+    if (!sh) {
+      root.appendChild(M.empty('No sheets yet.', 'Start from one of your own layouts, or open a file saved from Excel.'));
+      root.appendChild(S.templateList(after));
+    } else {
+      root.appendChild(tabs());
+      var tools = h('div', { class: 'sh-tools' }, [S.btn('Add row', 'plus', 'sm', function () { addRow(sh); }), S.btn('Add column', 'plus', 'sm', function () { addCol(sh); }), S.btn('Sheet options', 'more', 'sm', function () { S.sheetDialog(sh, after); }), h('span', { class: 'sh-count', 'aria-live': 'polite' })]);
+      root.appendChild(h('div', { id: 'sh-panel', role: 'tabpanel', 'aria-labelledby': 'sh-tab-' + sh.id }, [tools, filters(sh), h('div', { class: 'sh-gridwrap' }, [gridEl(sh)])]));
+      size(); count(sh);
+      var sc = root.querySelector('.sh-scroll'); if (sc) { sc.scrollTop = top; sc.scrollLeft = left; }
+    }
+    S.paintStatus();
+  };
+  S.onExternal = function () {
+    if (S.dirty || !root || !root.isConnected || S.modalOpen()) return;
+    S.load(); S.undo = []; S.redraw(); say({ msg: 'These sheets were changed in another window, so they were reloaded.' });
+  };
+
+  M.PAGES.sheets.render = function () {
+    if (!S.loaded) S.load();
+    root = h('div', { class: 'sh-root' });
+    var card = M.card('Your sheets', 'Everything you type here is saved inside this browser, on this phone or computer only. It is not sent anywhere, so it does not show on other devices. Use Download backup now and then, and Open a file to bring a backup or an Excel file (saved as CSV) back. Please do not type customers\' names, phone numbers or addresses; an order number is enough.', [root], 'sh-card');
+    M.pending.push(function () { S.redraw(); });
+    return h('div', { class: 'sh-page' }, [card]);
+  };
+})();
+
 /* mazo dashboard, hosted mode (T807, 1 Nov 2026): the unlock screen and the loader that fetches data by month. Only runs when the page was built for the web (window.MAZO_HOSTED);
    the one file build (docs/reports/dashboard/mazo-dashboard.html) never uses any of this. Plan and design: docs/guides/robust-data-and-hosting-plan.md, scripts/site_crypto.py.
 
@@ -19601,6 +20287,7 @@ M.unlock = function () {
     sizes:     [[['product_sales_daily', 'size_daily'], 89], [['order_sources', 'tax_orders'], 'all']],       /* units sold by size and the radar: the last 90 days whatever dates are picked; T1365/T1366 (4 Dec 2026): the Sold view follows the dates, and a cell opens its orders, which the side panel looks up by number (date, amount, shipping state) */
     customers: [[['shopify_daily', 'order_sources', 'place_device_daily', 'customers_weekly', 'product_sales_daily', 'tax_orders'], 'all']],       /* buyers week by week, cities, size of an order: all history; T1365/T1366 (4 Dec 2026): the section for the chosen dates and the slices of What buyers have in common (Size, Collection, Weekday, State) open the orders behind them, so they read every stored order line and sale line */
     forecast:  [],
+    sheets:    [],      /* T1410 (7 Dec 2026): Madhu's own sheets live in this browser (dashboard_92_sheets_store.js); the page reads no table */
     influencers: [[['order_sources', 'money_daily'], 'all']],      /* T1259 (25 Nov 2026): influencers and influencer_results are whole on the hosted site (STATIC_OTHER and a state tab). T1317 (1 Dec 2026): the trend card also reads order_sources (each order's day and net sales) and the cost calculation reads money_daily, both from the first sale to today, and both are in month files (order_sources has been in DATED_OTHER since T829), so the page says so here instead of being healed after its first draw */
     functions: [['function_summary_hist', 'all']],                                                            /* jobs on target, night by night */
     history:   [[function () { return M.state.hsrc; }, 'all'], [['visits_joined_daily'], 'all']],                                               /* any table, every day stored */
