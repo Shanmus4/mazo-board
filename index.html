@@ -20276,6 +20276,10 @@ M.linkContentCard = function (r, rows) {
       var sc = root.querySelector('.sh-scroll'); if (sc) { sc.scrollTop = top; sc.scrollLeft = left; }
     }
     edges(); S.paintStatus();
+    /* the page adds the Full screen button to a card that already holds a table; this grid is drawn a moment AFTER that pass, so the first visit had no button (it showed up only on the next visit).
+       Ask for it here. Never while a card is open in full screen: its button is held aside until it closes, and a second one would appear then. */
+    var card = root.closest && root.closest('.card');
+    if (card && sh && !M.fs && M.decorate && !card.querySelector(':scope > .ctools')) M.decorate();
     if (again) { var f = root.querySelector(again); if (f) f.focus({ preventScroll: true }); }
   };
   S.onExternal = function () {
