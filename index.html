@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- No network at all: this policy blocks every outside request, script, image and connection. Fonts and pictures are inside this file as data. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: 'self'; font-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self' http://localhost:4747; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: 'self'; font-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self' http://localhost:4747 https://api.github.com; base-uri 'none'; form-action 'none'">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#5E1204">
 <title>mazo business dashboard</title>
@@ -2942,7 +2942,7 @@ var MAZO_INFLATE = function (src, outLen) {
 })();
 
 /* mazo dashboard, the lock (T807, 1 Nov 2026): browser side of scripts/site_crypto.py. Only used by the hosted site; the one file build never calls it.
-   Standard Web Crypto only: PBKDF2 (passphrase to key), AES-256-GCM (open the data key, open every file), HMAC-SHA256 (two sub keys). Nothing here is secret: the keys come
+   Standard Web Crypto only: PBKDF2 (passphrase to key), AES-256-GCM (open the data key, open every file, and seal the one Sheets file), HMAC-SHA256 (two sub keys). Nothing here is secret: the keys come
    from the passphrase typed by the person, and this code is the same for everybody. A file is: b"MZ1\0" + 12 byte IV + ciphertext + tag; its plain text is a 4 byte length and
    raw deflate (opened by MAZO_INFLATE in dashboard_000_boot.js). The name of the file is part of what is signed, so a file cannot be swapped for another. */
 var MZ = (function () {
@@ -2963,7 +2963,7 @@ var MZ = (function () {
     return S.importKey('raw', dek, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']).then(function (root) {
       return Promise.all([S.sign('HMAC', root, te.encode('enc')), S.sign('HMAC', root, te.encode('mac'))]);
     }).then(function (b) {
-      return Promise.all([S.importKey('raw', b[0], 'AES-GCM', false, ['decrypt']), S.importKey('raw', b[1], { name: 'HMAC', hash: 'SHA-256' }, false, ['sign'])]);
+      return Promise.all([S.importKey('raw', b[0], 'AES-GCM', false, ['decrypt', 'encrypt']), S.importKey('raw', b[1], { name: 'HMAC', hash: 'SHA-256' }, false, ['sign'])]);
     }).then(function (k) { return { enc: k[0], mac: k[1] }; });
   }
   /* the name of a file on the host: 24 hex characters of HMAC(mac key, "name\0" + logical id), plus ".mz" */
@@ -2983,7 +2983,28 @@ var MZ = (function () {
       return JSON.parse(td.decode(MAZO_INFLATE(plain.subarray(4), n)));
     });
   }
-  return { unwrap: unwrap, deriveKeys: deriveKeys, nameOf: nameOf, open: open, ok: !!S };
+  /* T1410 (7 Dec 2026): the Sheets page writes ONE file of its own (logical id "sheets") so the sheets match on every device. A key kept on a device before this change can only decrypt: canSeal says so.
+     The file is the same kind of file as the others (the build can open it): the text is stored in deflate "stored" blocks (no compression, the sheets are small) and the IV is random. */
+  function canSeal(enc) { return !!(enc && enc.usages && enc.usages.indexOf('encrypt') >= 0); }
+  function stored(u8) {
+    var n = u8.length, blocks = Math.max(1, Math.ceil(n / 65535)), out = new Uint8Array(n + blocks * 5), o = 0;
+    for (var i = 0; i < blocks; i++) {
+      var a = i * 65535, len = Math.min(65535, n - a);
+      out[o++] = i === blocks - 1 ? 1 : 0; out[o++] = len & 255; out[o++] = len >> 8; out[o++] = ~len & 255; out[o++] = (~len >> 8) & 255;
+      out.set(u8.subarray(a, a + len), o); o += len;
+    }
+    return out;
+  }
+  function seal(enc, logical, obj) {
+    var raw = te.encode(JSON.stringify(obj)), body = stored(raw), plain = new Uint8Array(4 + body.length), iv = window.crypto.getRandomValues(new Uint8Array(12));
+    plain[0] = raw.length >>> 24; plain[1] = (raw.length >>> 16) & 255; plain[2] = (raw.length >>> 8) & 255; plain[3] = raw.length & 255; plain.set(body, 4);
+    return S.encrypt({ name: 'AES-GCM', iv: iv, additionalData: te.encode(logical) }, enc, plain).then(function (ct) {
+      var c = new Uint8Array(ct), out = new Uint8Array(16 + c.length);
+      out.set([77, 90, 49, 0], 0); out.set(iv, 4); out.set(c, 16);
+      return out;
+    });
+  }
+  return { unwrap: unwrap, deriveKeys: deriveKeys, nameOf: nameOf, open: open, seal: seal, canSeal: canSeal, ok: !!S };
 })();
 
 /* mazo dashboard core: dates, number formats, data layer, state, aggregation. Everything hangs off one global object M.
@@ -19403,7 +19424,7 @@ M.linkContentCard = function (r, rows) {
   var today = function () { var d = new Date(), p = function (n) { return (n < 10 ? '0' : '') + n; }; return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()); };
   S.today = today;
   S.ico = function (d) { return M.s('svg', { class: 'ic', 'aria-hidden': 'true', viewBox: '0 0 24 24' }, [M.s('g', { fill: 'none', stroke: 'currentColor', 'stroke-width': '1.7', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, [M.s('path', { d: d })])]); };
-  S.ICONS = { plus: 'M12 5v14M5 12h14', undo: 'M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3', trash: 'M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12', up: 'M12 15V4M7.5 8.5L12 4l4.5 4.5M5 19.5h14', down: 'M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19.5h14', more: 'M5 12h.01M12 12h.01M19 12h.01' };
+  S.ICONS = { plus: 'M12 5v14M5 12h14', undo: 'M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3', trash: 'M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12', up: 'M12 15V4M7.5 8.5L12 4l4.5 4.5M5 19.5h14', down: 'M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19.5h14', more: 'M5 12h.01M12 12h.01M19 12h.01', sync: 'M20 11a8 8 0 0 0-14.9-3M4 5v4h4M4 13a8 8 0 0 0 14.9 3M20 19v-4h-4' };
   S.btn = function (text, icon, cls, fn, label) {
     return h('button', { type: 'button', class: 'btn' + (cls ? ' ' + cls : ''), 'aria-label': label || null, onclick: fn }, [icon ? S.ico(S.ICONS[icon]) : null, h('span', { class: 'bt', text: text })]);
   };
@@ -19486,8 +19507,7 @@ M.linkContentCard = function (r, rows) {
       h('div', { class: 'sh-danger' }, [S.btn('Delete this sheet', 'trash', 'sh-danger-btn', function () {
         open.close(true);
         S.confirm('Delete "' + sh.name + '"?', 'It has ' + sh.rows.length + ' row' + (sh.rows.length === 1 ? '' : 's') + '. You can bring it back with Undo until you close this page, so download it first if you want to be safe.', 'Delete sheet', function () {
-          S.snap(); var i = S.data.sheets.indexOf(sh); S.data.sheets.splice(i, 1);
-          var next = S.data.sheets[Math.min(i, S.data.sheets.length - 1)]; S.data.active = next ? next.id : ''; S.saveSoon(); done({ msg: 'Sheet "' + sh.name + '" deleted.', undo: true });
+          S.snap(); S.removeSheet(sh); S.saveSoon(); done({ msg: 'Sheet "' + sh.name + '" deleted.', undo: true });
         });
       })])],
     [{ text: 'Cancel' }, { text: 'Save name', kind: 'pri', run: function () {
@@ -19578,6 +19598,10 @@ M.linkContentCard = function (r, rows) {
    Sign out of the dashboard does not clear the sheets (it only deletes the unlock keys), so a locked screen does not lose work.
    RULE for the page text: never ask for customer names, phones or addresses here. An order reference is fine.
 
+   SYNC (owner, 7 Dec 16:28: "every device should show the same, sync should be there"). dashboard_93_sheets_sync.js keeps one encrypted copy in a private GitHub repo and merges it with this one
+   (dashboard_93_sheets_merge.js). Every sheet and every row carries u = the time it was last changed (ms); the merge uses it only to pick a winner when two devices changed the SAME cell.
+   The stamps are set by S.stampChanges(), which compares the data with what it looked like at the last save, so no edit code has to know about them. A device that never syncs just carries the numbers along.
+
    Shape:  S.data = { v: 1, active: sheetId, backup: 'yyyy-mm-dd of the last download or empty', sheets: [ { id, name, cols: [ { id, name, type: text|choice|date, w: s|m|l, opts: [] } ], rows: [ { id, v: { colId: 'text' } } ] } ] }
    Every value is a string. The page that draws it is dashboard_92_sheets_view.js. */
 (function () {
@@ -19589,10 +19613,12 @@ M.linkContentCard = function (r, rows) {
   S.MAX_SHEETS = 60; S.MAX_COLS = 40; S.MAX_ROWS = 1000;
   S.data = { v: 1, active: '', backup: '', sheets: [] };
   S.undo = [];
+  S.rev = 0;      /* counts every change to the sheets on this device: the sync uses it to know that nobody typed while it was talking to the network */
   S.loaded = false;
 
   var uid = function (used) { var id; do { id = Math.random().toString(36).slice(2, 8); } while (used && used[id]); if (used) used[id] = 1; return id; };
   var idOk = function (v) { return typeof v === 'string' && /^[A-Za-z0-9_-]{1,40}$/.test(v) ? v : ''; };
+  var stamp = function (v) { return typeof v === 'number' && isFinite(v) && v > 0; };      /* u: when a sheet or a row was last edited (ms). Only the sync reads it, to decide which of two edits is newer. */
   var str = function (v, max) { return typeof v === 'string' ? v.slice(0, max || 20000) : (typeof v === 'number' ? String(v) : ''); };
 
   /* ---------------------------------------------------------------- read, check, save */
@@ -19617,9 +19643,11 @@ M.linkContentCard = function (r, rows) {
         r = r || {};
         var rid = idOk(r.id); if (!rid || ru[rid]) rid = uid(ru); ru[rid] = 1;
         var v = {}; cols.forEach(function (c) { var x = r.v && r.v[c.id]; if (typeof x === 'string' && x) v[c.id] = x.slice(0, 20000); });
-        return { id: rid, v: v };
+        var row = { id: rid, v: v }; if (stamp(r.u)) row.u = r.u;
+        return row;
       });
-      out.sheets.push({ id: sid, name: str(s.name, 80).trim() || 'Sheet', cols: cols, rows: rows });
+      var sheet = { id: sid, name: str(s.name, 80).trim() || 'Sheet', cols: cols, rows: rows }; if (stamp(s.u)) sheet.u = s.u;
+      out.sheets.push(sheet);
     });
     out.active = out.sheets.some(function (s) { return s.id === o.active; }) ? o.active : (out.sheets[0] ? out.sheets[0].id : '');
     return out;
@@ -19633,17 +19661,36 @@ M.linkContentCard = function (r, rows) {
       try { localStorage.setItem(KEY + '-unreadable', raw); } catch (e2) { /* nothing more to do */ }      /* keep the text we could not read, so the next save cannot wipe it */
     }
     S.data = S.clean(parsed);
+    S.resetSig();      /* what is stored now is the starting point: only what changes after this gets a new stamp */
     S.loaded = true;
     return S.data;
   };
+  /* what each sheet and each row looked like at the last stamp: "sheetId#" = name and columns of a sheet, "sheetId.rowId" = the cells of a row */
+  var sigOf = function (d) {
+    var o = {};
+    d.sheets.forEach(function (sh) { o[sh.id + '#'] = JSON.stringify([sh.name, sh.cols]); sh.rows.forEach(function (r) { o[sh.id + '.' + r.id] = JSON.stringify(r.v); }); });
+    return o;
+  };
+  S.resetSig = function () { S.sig = sigOf(S.data); };
+  /* stamp what changed since the last stamp with now. Called before every save. */
+  S.stampChanges = function () {
+    var now = Date.now(), cur = sigOf(S.data), old = S.sig || {};
+    S.data.sheets.forEach(function (sh) {
+      if (cur[sh.id + '#'] !== old[sh.id + '#']) sh.u = now;
+      sh.rows.forEach(function (r) { var k = sh.id + '.' + r.id; if (cur[k] !== old[k]) r.u = now; });
+    });
+    S.sig = cur;
+  };
   S.save = function () {
     clearTimeout(S.timer); S.timer = 0; S.dirty = false;
+    S.stampChanges();
     try { localStorage.setItem(KEY, JSON.stringify(S.data)); S.savedAt = new Date(); S.failed = false; S.storage = true; }
     catch (e) { S.failed = true; }
     if (S.afterSave) S.afterSave();
+    if (!S.failed && S.onSaved) S.onSaved();      /* the sync listens here */
     return !S.failed;
   };
-  S.saveSoon = function () { S.dirty = true; clearTimeout(S.timer); S.timer = setTimeout(S.save, 400); };
+  S.saveSoon = function () { S.dirty = true; S.rev++; clearTimeout(S.timer); S.timer = setTimeout(S.save, 400); };
   S.flush = function () { if (S.dirty) S.save(); };
   window.addEventListener('pagehide', S.flush);
   window.addEventListener('hashchange', S.flush);
@@ -19663,6 +19710,11 @@ M.linkContentCard = function (r, rows) {
 
   /* ---------------------------------------------------------------- the sheets */
   S.freshId = function (used) { return uid(used); };
+  S.removeSheet = function (sh) {
+    var i = S.data.sheets.indexOf(sh); if (i < 0) return null;
+    S.data.sheets.splice(i, 1);
+    var next = S.data.sheets[Math.min(i, S.data.sheets.length - 1)]; S.data.active = next ? next.id : ''; return next;
+  };
   S.sheet = function () { for (var i = 0; i < S.data.sheets.length; i++) if (S.data.sheets[i].id === S.data.active) return S.data.sheets[i]; return null; };
   S.ids = function (sh) { var u = {}; sh.cols.forEach(function (c) { u[c.id] = 1; }); sh.rows.forEach(function (r) { u[r.id] = 1; }); return u; };
   S.newRow = function (sh) { return { id: uid(S.ids(sh)), v: {} }; };
@@ -19799,15 +19851,17 @@ M.linkContentCard = function (r, rows) {
   /* ---------------------------------------------------------------- status and messages */
   S.paintStatus = function () {
     if (!statusEl || !statusEl.isConnected) return;
-    var bad = S.storage === false || S.failed, t;
+    var bad = S.storage === false || S.failed, t, sy = !bad && !S.dirty && S.sync && S.sync.text ? S.sync.text() : null;
     if (S.storage === false) t = 'This browser does not allow saving, so your sheets will be lost when you close the page. Download a backup before you leave.';
     else if (S.failed) t = 'Could not save here (the browser is full or blocks it). Download a backup now so nothing is lost.';
     else if (S.dirty) t = 'Saving...';
+    else if (sy) t = sy.text;
     else t = 'Saved in this browser' + (S.savedAt ? ' at ' + ('0' + S.savedAt.getHours()).slice(-2) + ':' + ('0' + S.savedAt.getMinutes()).slice(-2) : '') + '.';
     var any = S.data.sheets.some(function (s) { return s.rows.length; });
     var old = S.data.backup && (Date.now() - new Date(S.data.backup + 'T00:00:00').getTime()) > 14 * 864e5;
     t += any ? (S.data.backup ? ' Last backup downloaded ' + M.fd(S.data.backup) + '.' : ' No backup downloaded yet.') : '';
-    statusEl.textContent = t; statusEl.classList.toggle('warn', bad || (any && (!S.data.backup || old)));
+    var sbtn = root && root.querySelector('.sh-syncbtn'); if (sbtn) sbtn.hidden = !(S.sync && S.sync.on() && S.sync.state !== 'signin');
+    statusEl.textContent = t; statusEl.classList.toggle('warn', bad || !!(sy && sy.warn) || (any && (!S.data.backup || old)));
   };
   S.afterSave = S.paintStatus;
   var say = S.say = function (res) {
@@ -19965,7 +20019,11 @@ M.linkContentCard = function (r, rows) {
       S.btn('New sheet', 'plus', '', function () { S.newSheetDialog(after); }),
       S.btn('Undo', 'undo', '', doUndo), S.btn('Open a file', 'up', '', function () { fileInput.click(); }), S.btn('Download backup', 'down', '', function () { S.downloadAll(); S.paintStatus(); say({ msg: 'Backup downloaded. Keep the file somewhere safe.' }); }), fileInput
     ]);
-    bar.children[1].disabled = !S.undo.length;
+    if (S.sync && S.sync.possible()) {      /* the button exists on the hosted site only, and shows once the sync is known to be on (paintStatus) */
+      var sb = S.btn('Sync now', 'sync', 'sh-syncbtn', function () { say({ msg: 'Syncing...' }); S.sync.run('manual').then(function () { say(S.sync.state === 'ok' ? { msg: 'Synced. Every device now shows the same.' } : {}); }); });
+      sb.hidden = true; bar.insertBefore(sb, bar.children[2]);
+    }
+    bar.children[1].disabled = !S.undo.length;      /* the Undo button is the second one, before Sync now is put in */
     root.appendChild(statusEl); root.appendChild(bar); root.appendChild(msgEl);
     if (S.broken) root.appendChild(M.note('The saved sheets could not be read. A copy of the unreadable text is kept in this browser. Tell Shanmu before you type anything new.', true));
     if (!sh) {
@@ -19988,9 +20046,295 @@ M.linkContentCard = function (r, rows) {
   M.PAGES.sheets.render = function () {
     if (!S.loaded) S.load();
     root = h('div', { class: 'sh-root' });
-    var card = M.card('Your sheets', 'Everything you type here is saved inside this browser, on this phone or computer only. It is not sent anywhere, so it does not show on other devices. Use Download backup now and then, and Open a file to bring a backup or an Excel file (saved as CSV) back. Please do not type customers\' names, phone numbers or addresses; an order number is enough.', [root], 'sh-card');
-    M.pending.push(function () { S.redraw(); });
+    var card = M.card('Your sheets', 'Everything you type here is saved in this browser straight away. When the line above says "Saved on every device", a scrambled copy is also kept online, locked with the same key as the dashboard, so your other phones and computers show the same sheets. Use Download backup now and then, and Open a file to bring a backup or an Excel file (saved as CSV) back. Please do not type customers\' names, phone numbers or addresses; an order number is enough.', [root], 'sh-card');
+    M.pending.push(function () { S.redraw(); if (S.sync && S.sync.start) S.sync.start(); });
     return h('div', { class: 'sh-page' }, [card]);
+  };
+})();
+
+/* mazo dashboard: the SHEETS page, the merge (T1410, 7 Dec 2026).
+   Owner, 7 Dec 16:28: "every device should show the same, sync should be there". Two devices can change the sheets while apart (a phone on the way, a laptop at home). When they meet, this
+   file decides what the sheets look like afterwards. It is pure: it only reads three copies and returns a fourth, so it can be tested without a browser or a network.
+
+   S.merge3(base, local, remote)
+     base   = the sheets as they were the last time this device and the cloud copy agreed (null on a device that never synced)
+     local  = the sheets on this device now          remote = the cloud copy now
+   The rules, the same for sheets, columns and rows:
+     - only one side changed a thing: that change wins (a row added on the phone appears on the laptop; a cell typed on the laptop reaches the phone)
+     - one side deleted it and the other side did not touch it: it stays deleted
+     - one side deleted it and the other side EDITED it: it stays (an edit is never lost to a delete)
+     - both sides changed the same cell differently: the newer edit wins (u = the time of the last change of that row, set by the store); on a tie the longer text wins, so both devices pick the same one
+     - the order of rows, columns and tabs: the cloud order is the shared one; a row added here goes right after the row that came before it here
+   Nothing is ever merged inside a cell: a cell is one text, and the newer one wins whole. The result is checked by S.clean, so it is a normal sheets object. */
+(function () {
+  var S = M.SH = M.SH || {};
+  var J = JSON.stringify;
+  var byId = function (list) { var m = {}; (list || []).forEach(function (x) { m[x.id] = x; }); return m; };
+  var ids = function (list) { return (list || []).map(function (x) { return x.id; }); };
+  var cj = function (v) { var k = Object.keys(v || {}).sort(); return J(k.map(function (x) { return [x, v[x]]; })); };      /* one text for an object whatever order its keys were typed in */
+  var num = function (x) { return typeof x === 'number' && isFinite(x) ? x : 0; };
+  /* a sheet written as one text, without the change times: two sheets with the same text are the same sheet */
+  S.canon = function (sh) { return sh ? J([sh.name, sh.cols, sh.rows.map(function (r) { return [r.id, cj(r.v)]; })]) : ''; };
+  S.canonAll = function (d) { return J((d && d.sheets || []).map(function (s) { return [s.id, S.canon(s)]; })); };
+  /* three way pick for one value: b = before, l = local, r = remote; lw = true when the local side wins a real conflict */
+  var pick = function (b, l, r, lw) { if (l === r) return l; if (l === b) return r; if (r === b) return l; return lw ? l : r; };
+  var localWins = function (lu, ru, lt, rt) { lu = num(lu); ru = num(ru); return lu !== ru ? lu > ru : String(lt) >= String(rt); };
+
+  /* the order of a list of ids. ref = the list that sets the order (the cloud one, unless only this device moved things), other = the other list; `keep` says which ids survive. */
+  var common = function (a, b) { var s = {}; b.forEach(function (x) { s[x] = 1; }); return a.filter(function (x) { return s[x]; }); };
+  var order = function (B, L, R, keep) {
+    var lMoved = J(common(L, B)) !== J(common(B, L)), rMoved = J(common(R, B)) !== J(common(B, R));
+    var ref = lMoved && !rMoved ? L : R, other = ref === L ? R : L, out = ref.filter(function (x) { return keep[x]; }), have = {}, inB = {}, inO = {};
+    out.forEach(function (x) { have[x] = 1; }); B.forEach(function (x) { inB[x] = 1; }); other.forEach(function (x) { inO[x] = 1; });
+    other.forEach(function (x, i) {
+      if (!keep[x] || have[x]) return;
+      var at = -1;
+      for (var j = i - 1; j >= 0 && at < 0; j--) if (have[other[j]]) at = out.indexOf(other[j]);
+      var pos = at + 1;
+      /* two devices added something at the same place: the smaller id goes first, so both devices end with the same order */
+      while (pos < out.length && !inB[out[pos]] && !inO[out[pos]] && out[pos] < x) pos++;
+      out.splice(pos, 0, x); have[x] = 1;
+    });
+    return out;
+  };
+  /* one family of things with ids (sheets, columns or rows): decides which ids survive and which copy of each is taken, then puts them in order.
+     same(a, b) = true when two copies hold the same content; join(b, l, r) builds the copy to keep when both sides have it. */
+  var family = function (B, L, R, same, join) {
+    var b = byId(B), l = byId(L), r = byId(R), keep = {}, got = {}, all = {};
+    ids(B).concat(ids(L), ids(R)).forEach(function (id) { all[id] = 1; });
+    Object.keys(all).forEach(function (id) {
+      var x = b[id], y = l[id], z = r[id];
+      if (!y && !z) return;
+      if (x && !y) { if (same(x, z)) return; got[id] = z; }                 /* deleted here: gone, unless the other side edited it meanwhile */
+      else if (x && !z) { if (same(x, y)) return; got[id] = y; }            /* deleted there */
+      else if (!y) got[id] = z;                                             /* new there */
+      else if (!z) got[id] = y;                                             /* new here */
+      else got[id] = join(x, y, z);
+      keep[id] = 1;
+    });
+    return order(ids(B), ids(L), ids(R), keep).map(function (id) { return got[id]; });
+  };
+
+  var mergeCells = function (cols, b, l, r, lw) {
+    var v = {};
+    cols.forEach(function (c) { var x = pick((b && b.v[c.id]) || '', l.v[c.id] || '', r.v[c.id] || '', lw); if (x) v[c.id] = x; });
+    return v;
+  };
+  var mergeSheet = function (b, l, r) {
+    var lw = localWins(l.u, r.u, S.canon(l), S.canon(r));      /* which side wins when both changed the same thing in this sheet */
+    var cols = family(b ? b.cols : [], l.cols, r.cols, function (x, y) { return J(x) === J(y); }, function (x, y, z) {
+      return J(y) === J(z) ? y : (x && J(y) === J(x)) ? z : (x && J(z) === J(x)) ? y : (lw ? y : z);
+    });
+    var rows = family(b ? b.rows : [], l.rows, r.rows, function (x, y) { return cj(x.v) === cj(y.v); }, function (x, y, z) {
+      var rlw = localWins(y.u, z.u, cj(y.v), cj(z.v)), row = { id: y.id, v: mergeCells(cols, x, y, z, rlw) }, u = Math.max(num(y.u), num(z.u));
+      if (u) row.u = u;
+      return row;
+    });
+    var colSet = {}; cols.forEach(function (c) { colSet[c.id] = 1; });
+    rows = rows.map(function (row) {      /* a column that was deleted takes its cells with it */
+      var v = {}; Object.keys(row.v).forEach(function (k) { if (colSet[k]) v[k] = row.v[k]; });
+      var o = { id: row.id, v: v }; if (row.u) o.u = row.u; return o;
+    });
+    var sh = { id: l.id, name: pick(b ? b.name : '', l.name, r.name, lw), cols: cols, rows: rows }, u = Math.max(num(l.u), num(r.u));
+    if (u) sh.u = u;
+    return sh;
+  };
+
+  S.merge3 = function (base, local, remote) {
+    var B = base && base.sheets || [], L = local.sheets || [], R = remote.sheets || [];
+    var sheets = family(B, L, R, function (x, y) { return S.canon(x) === S.canon(y); }, function (x, y, z) {
+      if (S.canon(y) === S.canon(z)) return num(y.u) >= num(z.u) ? y : z;
+      return mergeSheet(x, y, z);
+    });
+    var over = sheets.length > S.MAX_SHEETS || sheets.some(function (x) { return x.rows.length > S.MAX_ROWS || x.cols.length > S.MAX_COLS; });
+    if (over) { var e = new Error('the two copies together are bigger than one sheet may be (' + S.MAX_ROWS + ' rows, ' + S.MAX_COLS + ' columns, ' + S.MAX_SHEETS + ' sheets)'); e.code = 'limit'; throw e; }      /* never cut rows off silently */
+    var out = S.clean({ v: 1, active: local.active, backup: local.backup, sheets: JSON.parse(J(sheets)) });
+    return out;
+  };
+})();
+
+/* mazo dashboard: the SHEETS page, the sync (T1410, 7 Dec 2026).
+   Owner, 7 Dec 16:28: "every device should show the same please. sync should be there."
+
+   WHERE THE COPY LIVES. One file, sheets.mz, in a PRIVATE GitHub repo that holds nothing else. The file is sealed in the browser with the same data key as the rest of the dashboard
+   (MZ.seal, dashboard_001_mz.js), so GitHub only ever holds scrambled bytes. Each save of the file is a commit, so the repo's history is a free "go back" button for every change.
+   WHO MAY WRITE. The page needs a GitHub key that can touch only that one repo (contents only). The key is NOT typed on any device and is NOT in the page: the build puts it in one more
+   encrypted file (sheets-sync, scripts/site_build.py), so a device gets it by signing in with the passphrase, like the numbers. It is kept in memory only, never stored on the device.
+   If that file does not exist, sync is simply off and the page works as before (saved in this browser).
+
+   THE RULES (so two devices never overwrite each other):
+     1. Before every write the page reads the cloud copy, merges it with this device (S.merge3 in dashboard_93_sheets_merge.js, three way: what both agreed last time, this device, the cloud), writes
+        the result with the id of the version it read, and GitHub refuses the write if somebody else wrote in between (409/422). Then it reads again, merges again and retries (4 times).
+     2. A cloud copy that cannot be opened (wrong key) is NEVER overwritten.
+     3. Nothing is applied to the screen if the person typed while the network was busy (S.rev changed): the next round merges again.
+     4. Offline, a failed call or a revoked key never loses anything: the sheets stay saved in this browser and the status line says so.
+   When: after the page opens, 2 seconds after a save, when the tab comes back to the front, every 45 seconds while the page is open, and with the "Sync now" button. */
+(function () {
+  var S = M.SH, SY = S.sync = { state: 'off', last: 0, why: '', cfg: null, cfgP: null, busy: false, again: false, quiet: false, hard: false, pushedRev: -1, etag: '', timer: 0, poll: 0 };
+  var BASE = 'mazo-sheets-v1-base';
+  var enc = new TextEncoder();
+  var j = JSON.stringify;
+
+  /* ---------------------------------------------------------------- small helpers */
+  var b64 = function (u8) { var s = '', i; for (i = 0; i < u8.length; i += 8192) s += String.fromCharCode.apply(null, u8.subarray(i, i + 8192)); return btoa(s); };
+  var unb64 = function (t) { var b = atob(String(t).replace(/\s+/g, '')), u = new Uint8Array(b.length), i; for (i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; };
+  var err = function (code, text) { var e = new Error(text || code); e.code = code; return e; };
+  var set = function (state, why) { SY.state = state; SY.why = why || ''; if (S.paintStatus) S.paintStatus(); };
+  /* true when this page can sync at all: the hosted site, signed in with keys that can also seal (a device signed in before 7 Dec 2026 holds keys that can only open) */
+  SY.possible = function () { return !!(window.MAZO_HOSTED && window.MZ && M.lazy && M.lazy.enc && M.lazy.mac); };
+  SY.on = function () { return SY.state !== 'off' && SY.state !== 'none'; };      /* 'off' = not asked yet, 'none' = the build says sync is not set up */
+
+  /* ---------------------------------------------------------------- the key (one small encrypted file, fetched once per page load) */
+  var getCfg = function () {
+    if (SY.cfg) return Promise.resolve(SY.cfg);
+    if (!SY.cfgP) SY.cfgP = M.lazyFetch('sheets-sync').then(function (o) {
+      if (o && o.off) throw err('none');      /* the build writes this file even when sync is not set up, so the page never asks for a file that is not there */
+      if (!o || !/^[\w.-]+\/[\w.-]+$/.test(o.repo || '') || !/^[\w.\/-]{1,80}$/.test(o.path || '') || typeof o.token !== 'string' || o.token.length < 20) throw err('cfg', 'the sync file is not valid');
+      SY.cfg = { repo: o.repo, path: o.path, token: o.token }; return SY.cfg;
+    }, function (e) { if (!(e && e.code === 'none')) SY.cfgP = null; throw e; });
+    return SY.cfgP;
+  };
+
+  /* ---------------------------------------------------------------- GitHub (the contents API) */
+  var call = function (cfg, method, opts) {
+    opts = opts || {};
+    var h = { Authorization: 'Bearer ' + cfg.token, Accept: opts.raw ? 'application/vnd.github.raw+json' : 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' };
+    if (opts.body) h['Content-Type'] = 'application/json';
+    if (opts.etag) h['If-None-Match'] = opts.etag;
+    return fetch('https://api.github.com/repos/' + cfg.repo + '/contents/' + cfg.path, { method: method, headers: h, body: opts.body || undefined, cache: 'no-store', credentials: 'omit' });
+  };
+  var fail = function (r) {
+    if (r.status === 401 || r.status === 403) return err('auth', 'GitHub refused the sync key (' + r.status + ')');
+    if (r.status === 404) return err('repo', 'the sync store was not found');
+    return err('http', 'GitHub answered ' + r.status);
+  };
+  /* the cloud copy: { sha, bytes } or null when the file does not exist yet, or { same: true } when it has not changed (a 304) */
+  var readCloud = function (cfg, etag) {
+    return call(cfg, 'GET', { etag: etag }).then(function (r) {
+      if (r.status === 304) return { same: true };
+      if (r.status === 404) return { none: true, etag: '' };
+      if (!r.ok) throw fail(r);
+      var tag = r.headers.get('ETag') || '';
+      return r.json().then(function (o) {
+        if (o.content && o.encoding === 'base64') return { sha: o.sha, bytes: unb64(o.content), etag: tag };
+        return call(cfg, 'GET', { raw: true }).then(function (r2) { if (!r2.ok) throw fail(r2); return r2.arrayBuffer(); }).then(function (buf) { return { sha: o.sha, bytes: new Uint8Array(buf), etag: tag }; });
+      });
+    });
+  };
+  var writeCloud = function (cfg, bytes, sha) {
+    var body = { message: 'sheets ' + new Date().toISOString().slice(0, 16).replace('T', ' '), content: b64(bytes) };
+    if (sha) body.sha = sha;
+    return call(cfg, 'PUT', { body: j(body) }).then(function (r) {
+      if (r.status === 409 || r.status === 422) throw err('conflict', 'somebody saved first');
+      if (!r.ok) throw fail(r);
+      return r.json().then(function (o) { return (o && o.content && o.content.sha) || ''; });
+    });
+  };
+
+  /* ---------------------------------------------------------------- the base (what this device and the cloud agreed on last time) */
+  var readBase = function () { try { var t = localStorage.getItem(BASE); return t ? S.clean(JSON.parse(t)) : null; } catch (e) { return null; } };
+  var writeBase = function (d) { try { localStorage.setItem(BASE, j(d)); return true; } catch (e) { try { localStorage.removeItem(BASE); } catch (e2) { /* nothing more to do */ } return false; } };
+
+  /* ---------------------------------------------------------------- one round */
+  var round = function (cfg, reason, tries) {
+    S.flush();
+    var rev0 = S.rev, local = S.clean(JSON.parse(j(S.data))), base = readBase(), changedHere = rev0 !== SY.pushedRev;
+    return readCloud(cfg, reason === 'poll' && !changedHere ? SY.etag : '').then(function (cloud) {
+      if (cloud.same) return { applied: false, quiet: true };
+      var open = cloud.bytes ? MZ.open(M.lazy.enc, 'sheets', cloud.bytes).then(function (o) { return S.clean(o && o.data); }, function () { throw err('key', 'the saved copy could not be opened with this key'); }) : Promise.resolve(null);
+      return open.then(function (remote) {
+        var merged = remote ? S.merge3(base, local, remote) : local, same = remote && S.canonAll(merged) === S.canonAll(remote);
+        var done = function (sha, wrote) {
+          SY.etag = wrote ? '' : (cloud.etag || '');      /* after our own write the old tag is stale: the next poll reads the file once */
+          return { merged: merged, sha: sha, wrote: wrote, news: !!remote && S.canonAll(merged) !== S.canonAll(local), rev0: rev0 };
+        };
+        if (same || (!remote && !local.sheets.length)) return done(cloud.sha, false);      /* nothing to write: the cloud already holds this, or there is nothing yet */
+        return MZ.seal(M.lazy.enc, 'sheets', { app: 'mazo-sheets', v: 1, saved: Date.now(), data: merged }).then(function (bytes) { return writeCloud(cfg, bytes, cloud.sha); }).then(function (sha) { return done(sha, true); });
+      });
+    }).catch(function (e) {
+      if (e && e.code === 'conflict' && tries < 4) return round(cfg, 'retry', tries + 1);
+      throw e;
+    });
+  };
+
+  /* put the merged sheets on the screen. Returns false when it must wait: the person typed while the network was busy, or a window is open (it holds the sheet objects it was opened on).
+     The sheets on screen are replaced only when the cloud brought something new; otherwise the objects the cells are tied to stay as they are. */
+  var apply = function (res) {
+    if (S.rev !== res.rev0 || S.modalOpen()) { SY.again = true; return false; }
+    if (res.news) {
+      var root = document.querySelector('.sh-root'), a = document.activeElement, cells = root ? Array.prototype.slice.call(root.querySelectorAll('.sh-c')) : [], at = a ? cells.indexOf(a) : -1, from = 0, to = 0;
+      if (at >= 0 && a.selectionStart != null) { from = a.selectionStart; to = a.selectionEnd; }
+      var keep = S.data.active;
+      S.data = res.merged; if (S.data.sheets.some(function (s) { return s.id === keep; })) S.data.active = keep;
+      S.undo = [];      /* an undo step older than this would take the other device's work away again */
+      S.resetSig(); SY.quiet = true; S.save(); SY.quiet = false;
+      if (root && root.isConnected) {
+        S.redraw();
+        if (at >= 0) { var el = root.querySelectorAll('.sh-c')[at]; if (el) { el.focus({ preventScroll: true }); try { el.setSelectionRange(from, to); } catch (e) { /* a dropdown has no selection */ } } }
+        if (S.say) S.say({ msg: 'Updated from another device.' });
+      }
+    }
+    writeBase(res.merged);
+    return true;
+  };
+
+  SY.run = function (reason) {
+    if (!SY.possible() || S.broken || S.storage === false) return Promise.resolve();
+    if (SY.busy) { SY.again = true; return Promise.resolve(); }
+    SY.busy = true; SY.again = false;
+    var quiet = reason === 'poll';
+    return getCfg().then(function (cfg) {
+      if (!MZ.canSeal(M.lazy.enc)) throw err('signin', 'this device was signed in before syncing existed');
+      if (!quiet && SY.state !== 'ok') set('syncing');
+      return round(cfg, reason, 0);
+    }).then(function (res) {
+      SY.hard = false;
+      if (res.quiet) { if (SY.state !== 'ok') set('ok'); return; }
+      var ok = apply(res);
+      SY.pushedRev = ok ? S.rev : SY.pushedRev; SY.last = Date.now(); set('ok');
+    }).catch(function (e) {
+      var code = e && e.code;
+      if (code === 'none') { set('none'); return; }
+      if (code === 'signin') { set('signin'); return; }
+      if (code === 'auth' || code === 'repo' || code === 'cfg' || code === 'key' || code === 'limit') { SY.hard = true; set('error', e.message); return; }      /* no point asking again every 45 seconds: only a save or the button tries again */
+      SY.hard = false;
+      set(navigator.onLine === false || (e && e.name === 'TypeError') ? 'offline' : 'error', e && e.message);
+    }).then(function () {
+      SY.busy = false;
+      if (SY.again && SY.on() && SY.state !== 'error' && SY.state !== 'signin') SY.soon(1200);
+    });
+  };
+  SY.soon = function (ms) { clearTimeout(SY.timer); SY.timer = setTimeout(function () { SY.run('save'); }, ms == null ? 2000 : ms); };
+
+  /* ---------------------------------------------------------------- when to run */
+  S.onSaved = function () { if (!SY.quiet && SY.possible() && SY.state !== 'none' && SY.state !== 'signin') SY.soon(); };
+  var onPage = function () { var r = document.querySelector('.sh-root'); return !!(r && r.isConnected); };
+  document.addEventListener('visibilitychange', function () {
+    if (!onPage() || !SY.possible() || SY.state === 'none' || SY.state === 'signin') return;
+    if (document.visibilityState === 'visible') SY.run('show');
+    else { clearTimeout(SY.timer); if (S.dirty) S.flush(); clearTimeout(SY.timer); SY.run('hide'); }      /* a phone may freeze the page a moment after it is hidden: send what is unsent now, not in 2 seconds */
+  });
+  window.addEventListener('online', function () { if (onPage()) SY.run('online'); });
+  /* every 45 seconds while the page is open and in front; a 304 answer costs GitHub nothing against the limit */
+  SY.start = function () {
+    if (!SY.possible()) return;
+    if (!SY.poll) SY.poll = setInterval(function () { if (onPage() && document.visibilityState === 'visible' && !S.dirty && !S.modalOpen() && SY.state !== 'none' && SY.state !== 'signin' && !SY.hard) SY.run(SY.state === 'ok' ? 'poll' : 'retry'); }, 45000);
+    SY.run('open');
+  };
+
+  /* the sentence for the status line (the view puts it after "Saved in this browser") */
+  SY.text = function () {
+    var t = function (ms) { var d = new Date(ms); return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); };
+    if (!SY.possible()) return null;
+    switch (SY.state) {
+      case 'syncing': return { text: 'Syncing...', warn: false };
+      case 'ok': return { text: 'Saved on every device' + (SY.last ? ' at ' + t(SY.last) : '') + '.', warn: false };
+      case 'offline': return { text: 'Saved here. It is not on your other devices yet because there is no connection; it will sync by itself when you are back online.', warn: true };
+      case 'signin': return { text: 'Saved here only. To keep your other devices the same, press Sign out at the bottom left once, then sign in again with the passphrase.', warn: true };
+      case 'error': return { text: 'Saved here, but it could not be copied to your other devices (' + SY.why + '). Your sheets are safe in this browser. Tell Shanmu.', warn: true };
+      case 'none': return null;
+      default: return null;
+    }
   };
 })();
 
