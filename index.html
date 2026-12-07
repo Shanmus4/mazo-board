@@ -2678,68 +2678,119 @@ tr.drill-row td:first-child .drill-go { position: absolute; right: 6px; top: 50%
 .sizes-radar text.mz-lab{cursor:pointer}
 .sizes-radar text.mz-lab:hover{text-decoration:underline}
 
-/* mazo dashboard: the SHEETS page (T1410, 7 Dec 2026). Same tokens as every page: maroon, cream, the soft fill, 40px controls (44px on a touch screen), 16px type in boxes so a phone does not zoom.
+/* mazo dashboard: the SHEETS page (T1410, 7 Dec 2026; redone 7 Dec evening after the owner's "check spacing, it is off").
+   Same tokens as every page: maroon, cream, the soft fill, 40px controls (44px on a touch screen), 16px type in boxes so a phone does not zoom.
+   Spacing has ONE rhythm: 16px between the three blocks (sheet bar, grid bar and grid, foot), 12px inside a block, 8px between buttons. No lines between blocks: the page keeps to two rules (dashboard_audit_lines.js).
    Tamil needs a font that has the letters: the page's own fonts do not, so the stack ends in the system Tamil fonts (Tamil Sangam MN on iPhone and Mac, Noto Sans Tamil on Android, Nirmala UI on Windows). */
-.sh-root{display:flex;flex-direction:column;gap:var(--sp3);min-width:0;font-family:Archivo,"Tamil Sangam MN","Noto Sans Tamil","Nirmala UI",system-ui,sans-serif}
-.sh-status{margin:0;font-size:var(--t13);color:var(--ink2)}
-.sh-status.warn{color:var(--terra-t)}
-.sh-bar,.sh-tools,.sh-row{display:flex;flex-wrap:wrap;gap:var(--sp2);align-items:center}
-.sh-msg{min-height:0;font-size:var(--t13);color:var(--ink)}
-.sh-msg:empty{display:none}
-.sh-msg:not(:empty){display:flex;flex-wrap:wrap;gap:var(--sp3);align-items:center;padding:var(--sp2) var(--sp3);border-radius:var(--rad1);background:var(--fill,#F5EFE7)}
-.sh-msg.warn{background:#FAECE5;color:#5B2410}
-.sh-msg .link{background:none;border:0;padding:0;color:var(--maroon);font-weight:600;text-decoration:underline;cursor:pointer;min-height:32px}
-.sh-count{margin-left:auto;font-size:var(--t13);color:var(--ink2)}
+.sh-root{display:flex;flex-direction:column;gap:var(--sp4);min-width:0;padding-top:var(--sp2);font-family:Archivo,"Tamil Sangam MN","Noto Sans Tamil","Nirmala UI",system-ui,sans-serif}
+.sh-root>.note{margin:0}
 
-/* the sheet tabs: the same soft pills as the other pages (a strip of fill, the open one is white), never an underline: the page keeps to two rules (dashboard_audit_lines.js) */
-.sh-tabs{display:flex;gap:2px;overflow-x:auto;padding:3px;border-radius:var(--cr-ctl,10px);background:var(--fill,#F5EFE7);scrollbar-width:thin;align-self:flex-start;max-width:100%}
-.sh-tab{flex:0 0 auto;max-width:240px;min-height:36px;padding:0 var(--sp4);border:0;border-radius:calc(var(--cr-ctl,10px) - 3px);background:transparent;color:var(--ink2);font:500 var(--t14)/1.2 inherit;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
+/* 1. the sheet bar: the tabs take the room, the three buttons sit at the right */
+.sh-bar{display:flex;align-items:center;gap:var(--sp3);min-width:0}
+.sh-acts{display:flex;flex:0 0 auto;align-items:center;gap:var(--sp2)}
+.sh-tabs{position:relative;display:flex;flex:1 1 auto;min-width:0;gap:2px;overflow-x:auto;padding:3px;border-radius:var(--cr-ctl,10px);background:var(--fill,#F5EFE7);scrollbar-width:none}
+.sh-tabs::-webkit-scrollbar{display:none}
+.sh-tabs.more-r{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
+.sh-tabs.more-l{-webkit-mask-image:linear-gradient(90deg,transparent,#000 28px);mask-image:linear-gradient(90deg,transparent,#000 28px)}
+.sh-tabs.more-l.more-r{-webkit-mask-image:linear-gradient(90deg,transparent,#000 28px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,transparent,#000 28px,#000 calc(100% - 28px),transparent)}
+.sh-tab{flex:0 0 auto;max-width:300px;min-height:38px;padding:0 var(--sp4);border:0;border-radius:calc(var(--cr-ctl,10px) - 3px);background:transparent;color:var(--ink2);font:500 var(--t14)/1.2 inherit;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
 .sh-tab:hover{background:rgba(255,255,255,.6);color:var(--maroon)}
 .sh-tab[aria-selected=true]{color:var(--maroon);font-weight:600;background:#fff;box-shadow:0 1px 2px rgba(42,42,42,.12)}
-.sh-filters{display:flex;flex-wrap:wrap;gap:var(--sp2)}
+.sh-acts .btn .sh-caret,.sh-gacts .btn .sh-caret{display:inline-flex;margin-left:-2px}
+.sh-caret .ic{width:14px;height:14px;opacity:.7}
+.sh-b-new{background:var(--maroon);color:#fff;border-color:var(--maroon)}
+.sh-b-new .ic{color:#fff}
+.sh-b-new:hover{background:#7A1A06;border-color:#7A1A06}
+
+#sh-panel{display:flex;flex-direction:column;gap:var(--sp4);min-width:0}
+
+/* 2. the grid bar: search and "show only" at the left, Add column and Undo at the right */
+.sh-gbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--sp3)}
+.sh-filters{display:flex;flex:1 1 320px;flex-wrap:wrap;align-items:center;gap:var(--sp2);min-width:0}
+.sh-gacts{display:flex;flex:0 0 auto;align-items:center;gap:var(--sp2)}
 .sh-q{flex:1 1 220px;max-width:340px;padding:0 var(--sp3)}
-.sh-filters{align-items:center}
 .sh-filters .sh-pick-sel{width:auto;min-width:180px;max-width:100%;flex:0 1 auto}
 
-/* the grid */
-.sh-gridbox{display:flex;flex-direction:column;gap:var(--sp3);align-items:flex-start;min-width:0;width:100%}
-.sh-scroll{width:100%;max-width:100%;overflow:auto;max-height:70vh;border:0;border-radius:var(--rad1);background:#fff;box-shadow:0 0 0 1px var(--edge2);overscroll-behavior:contain}
+/* 3. the grid */
+.sh-gridbox{display:flex;flex-direction:column;gap:var(--sp3);align-items:stretch;min-width:0;width:100%}
+.sh-scroll{width:100%;max-width:100%;overflow:auto;max-height:68vh;border:0;border-radius:var(--rad2);background:#fff;box-shadow:0 0 0 1px var(--edge2);overscroll-behavior:contain}
 .sh-grid{border-collapse:separate;border-spacing:0;table-layout:fixed;width:max-content;min-width:100%}
 .sh-grid th,.sh-grid td{padding:0;border-right:1px solid var(--edge);border-bottom:1px solid var(--edge);vertical-align:top;background:#fff;text-align:left}
-.sh-grid thead th{position:sticky;top:0;z-index:2;height:auto;background:#FBF8F4;border-bottom:1px solid var(--edge2)}
+.sh-grid tbody tr:last-child th,.sh-grid tbody tr:last-child td{border-bottom:0}
+.sh-grid thead th{position:sticky;top:0;z-index:2;background:#FBF8F4;border-bottom:1px solid var(--edge2);vertical-align:middle}
 .sh-grid .sh-no{position:sticky;left:0;z-index:1;width:56px;min-width:56px;background:#FBF8F4;text-align:center;font-weight:500;color:var(--ink2);font-size:var(--t12)}
-.sh-grid thead .sh-no{z-index:3}
-.sh-no .sh-n{display:block;padding:var(--sp3) 0 0}
-.sh-hd{display:flex;align-items:stretch;min-height:44px}
-.sh-hname{flex:1 1 auto;min-width:0;display:flex;align-items:center;padding:0 var(--sp3);border:0;background:transparent;color:var(--maroon);font:600 var(--t13)/1.25 inherit;text-align:left;cursor:pointer;border-radius:0}
-.sh-hname span{display:block;white-space:normal;overflow-wrap:anywhere;padding:var(--sp2) 0}
-.sh-hname:hover,.sh-sort:hover{background:var(--fill-hot,#EDE4D8)}
-.sh-sort{flex:0 0 36px;display:flex;align-items:center;justify-content:center;border:0;background:transparent;color:var(--ink2);cursor:pointer;padding:0}
-.sh-sort.on{color:var(--maroon)}
-.sh-sort .ic{width:16px;height:16px;stroke:none}
-.sh-del{display:none;position:absolute;border:0}
-.sh-grid tbody th.sh-no{position:sticky}
-.sh-grid tbody th .sh-del{display:flex;align-items:center;justify-content:center;width:100%;height:28px;margin-top:2px;padding:0;border:0;background:transparent;color:var(--ink2);cursor:pointer;opacity:0;position:static}
+.sh-grid thead .sh-no{z-index:3;height:44px;vertical-align:middle;line-height:44px}
+.sh-no .sh-n{display:block;padding:var(--sp3) 0 0;line-height:20px}
+.sh-grid tbody tr:hover td{background:#FDFBF8}
+@media (min-width:900px){
+  .sh-grid.frz thead th:nth-child(2),.sh-grid.frz tbody td:first-of-type{position:sticky;left:56px;z-index:1;border-right-color:var(--edge2)}
+  .sh-grid.frz thead th:nth-child(2){z-index:3}
+}
+
+/* a column heading is ONE button: name, a mark when sorted, a small chevron that says "there is a menu" */
+.sh-hname{box-sizing:border-box;display:flex;align-items:center;gap:var(--sp2);width:100%;min-height:44px;padding:0 var(--sp3);border:0;background:transparent;color:var(--maroon);font:600 var(--t13)/1.25 inherit;text-align:left;cursor:pointer;border-radius:0}
+.sh-hn{flex:1 1 auto;min-width:0;white-space:normal;overflow-wrap:anywhere;padding:var(--sp2) 0}
+.sh-hname>.ic{flex:0 0 auto;width:16px;height:16px;stroke:none;color:var(--maroon)}
+.sh-hchev{flex:0 0 auto;display:inline-flex;opacity:.45}
+.sh-hchev .ic{width:14px;height:14px}
+.sh-hname:hover,.sh-hname[aria-expanded=true]{background:var(--fill-hot,#EDE4D8)}
+.sh-hname:hover .sh-hchev,.sh-hname[aria-expanded=true] .sh-hchev{opacity:1}
+
+/* the row number and the trash can under it. The can is always there but quiet; it turns red when pointed at. */
+.sh-grid tbody th .sh-del{display:flex;align-items:center;justify-content:center;width:100%;height:32px;margin:2px 0 0;padding:0;border:0;background:transparent;color:var(--ink3,#6B6258);cursor:pointer;opacity:.35;position:static}
 .sh-grid tbody tr:hover .sh-del,.sh-grid tbody tr:focus-within .sh-del,.sh-del:focus-visible{opacity:1}
-.sh-del:hover{color:var(--terra-t)}
+.sh-del:hover{color:var(--terra-t);opacity:1}
 .sh-del .ic{width:16px;height:16px;stroke:none}
-@media (pointer:coarse){.sh-grid tbody th .sh-del{opacity:1;height:44px}.sh-grid .sh-no{width:52px;min-width:52px}.sh-sort{flex-basis:44px}}
+@media (pointer:coarse){.sh-grid tbody th .sh-del{opacity:.7;height:44px}.sh-grid .sh-no{width:52px;min-width:52px}.sh-hname{min-height:48px}}
 
 /* a cell: no box until it is used, so the grid reads as one table, not a wall of fields */
-.sh-c{display:block;width:100%;min-height:40px;margin:0;padding:var(--sp3);border:2px solid transparent;border-radius:0;background:transparent;color:var(--ink);font:400 var(--t14)/1.45 inherit;resize:none;overflow:hidden;box-sizing:border-box;-webkit-appearance:none;appearance:none}
+.sh-c{display:block;width:100%;min-height:44px;margin:0;padding:var(--sp3);border:2px solid transparent;border-radius:0;background:transparent;color:var(--ink);font:400 var(--t14)/1.45 inherit;resize:none;overflow:hidden;box-sizing:border-box;-webkit-appearance:none;appearance:none}
 textarea.sh-c{white-space:pre-wrap;overflow-wrap:anywhere}
 .sh-c:hover{background:#FCFAF7}
 .sh-c:focus{outline:none;border-color:var(--maroon);background:#fff;box-shadow:inset 0 0 0 1px var(--maroon)}
 .sh-c[aria-invalid=true]{border-color:var(--terra);background:#FAECE5}
 .sh-sel{padding-right:28px;background-image:var(--chev);background-repeat:no-repeat;background-position:right 8px center;background-size:14px;cursor:pointer;text-overflow:ellipsis}
-@media (pointer:coarse),(max-width:640px){.sh-c{font-size:16px;min-height:44px}.sh-hname{font-size:var(--t14)}.sh-tab{min-height:44px}}
+@media (pointer:coarse),(max-width:640px){.sh-c{font-size:16px;min-height:48px}.sh-hname{font-size:var(--t14)}.sh-tab{min-height:44px}}
+
+/* under the grid: Add row at the left, the row count at the right */
+.sh-gfoot{display:flex;flex-wrap:wrap;gap:var(--sp2);align-items:center}
+.sh-ghost{background:transparent}
+.sh-count{margin-left:auto;font-size:var(--t13);color:var(--ink2)}
+.sh-status{margin:0 0 -4px;font-size:var(--t13);line-height:20px;color:var(--ink2);min-width:0}
+.sh-status.ok::before{content:"";display:inline-block;width:7px;height:7px;margin-right:var(--sp2);border-radius:50%;background:var(--green-t,#2F6A47);vertical-align:1px}
+.sh-status.warn{color:var(--terra-t)}
+
+/* the message that floats at the bottom after an action, so the page never jumps */
+.sh-msg{position:fixed;left:50%;bottom:var(--sp5);z-index:250;display:flex;align-items:center;gap:var(--sp3);max-width:min(560px,calc(100vw - 32px));padding:var(--sp3) var(--sp3) var(--sp3) var(--sp4);border-radius:var(--rad2);background:var(--ink);color:#fff;font-size:var(--t14);box-shadow:var(--elev2);transform:translateX(-50%)}
+.sh-msg[hidden]{display:none}
+.sh-msg.warn{background:#5B2410}
+.sh-msg-t{min-width:0}
+.sh-msg .link{flex:0 0 auto;min-height:36px;padding:0 var(--sp3);border:0;border-radius:var(--rad1);background:rgba(255,255,255,.14);color:#fff;font-weight:600;cursor:pointer}
+.sh-msg .link:hover{background:rgba(255,255,255,.24)}
+.sh-msg-x{flex:0 0 auto;display:flex;align-items:center;justify-content:center;width:36px;height:36px;padding:0;border:0;border-radius:50%;background:transparent;color:#fff;cursor:pointer;opacity:.75}
+.sh-msg-x:hover{opacity:1;background:rgba(255,255,255,.14)}
+.sh-msg-x .ic{width:16px;height:16px;stroke:none}
+
+/* the menu (sheet, column and file) */
+.sh-menu{position:fixed;z-index:260;min-width:220px;max-width:calc(100vw - 16px);padding:var(--sp1);border-radius:var(--rad2);background:#fff;box-shadow:0 0 0 1px var(--edge2),var(--elev2);font-family:Archivo,"Tamil Sangam MN","Noto Sans Tamil","Nirmala UI",system-ui,sans-serif}
+.sh-mi{display:flex;align-items:center;gap:var(--sp3);width:100%;min-height:40px;padding:0 var(--sp3);border:0;border-radius:var(--rad1);background:transparent;color:var(--ink);font:400 var(--t14)/1.2 inherit;text-align:left;cursor:pointer}
+.sh-mi .ic,.sh-mi-gap{flex:0 0 auto;width:18px;height:18px}
+.sh-mi .ic{stroke:none;color:var(--maroon)}
+.sh-mi:hover,.sh-mi:focus-visible{outline:none;background:var(--fill,#F5EFE7)}
+.sh-mi:disabled{opacity:.4;cursor:default;background:transparent}
+.sh-mi.on{font-weight:600;color:var(--maroon)}
+.sh-mi.danger,.sh-mi.danger .ic{color:var(--terra-t)}
+.sh-mi.danger:hover,.sh-mi.danger:focus-visible{background:#FAECE5}
+.sh-msep{height:8px;margin:0}
+@media (pointer:coarse){.sh-mi{min-height:48px}}
 
 /* windows */
 .sh-ov{position:fixed;inset:0;z-index:300;display:flex;align-items:center;justify-content:center;padding:var(--sp4);background:rgba(42,42,42,.45)}
-.sh-dlg{width:100%;max-width:480px;max-height:calc(100dvh - 32px);overflow:auto;padding:var(--sp5);border-radius:var(--rad3);background:#fff;box-shadow:var(--elev2);outline:none;display:flex;flex-direction:column;gap:var(--sp3)}
-.sh-dlg h3{font-size:var(--t20)}
-.sh-dbody{display:flex;flex-direction:column;gap:var(--sp4)}
-.sh-dbody p{margin:0}
+.sh-dlg{width:100%;max-width:480px;max-height:calc(100dvh - 32px);overflow:auto;padding:var(--sp5);border-radius:var(--rad3);background:#fff;box-shadow:var(--elev2);outline:none;display:flex;flex-direction:column;gap:var(--sp4)}
+.sh-dlg h3{font-size:var(--t20);overflow-wrap:anywhere}
+.sh-dbody{display:flex;flex-direction:column;gap:var(--sp3)}
+.sh-dbody p{margin:0;line-height:1.5;overflow-wrap:anywhere}
+.sh-dbody p+p{color:var(--ink2);font-size:var(--t13)}
 .sh-fld{display:flex;flex-direction:column;gap:var(--sp1)}
 .sh-fld>label{font-size:var(--t12);font-weight:600;color:var(--ink2);letter-spacing:.02em}
 .sh-fld input,.sh-fld select,.sh-fld textarea{width:100%;min-height:40px;padding:var(--sp2) var(--sp3);border:1px solid var(--edge2);border-radius:var(--rad1);background-color:#fff;font:400 var(--t14)/1.4 inherit;color:var(--ink);box-sizing:border-box}
@@ -2747,20 +2798,35 @@ textarea.sh-c{white-space:pre-wrap;overflow-wrap:anywhere}
 .sh-fld textarea{resize:vertical}
 .sh-fld input:focus,.sh-fld select:focus,.sh-fld textarea:focus{outline:none;border-color:var(--maroon);box-shadow:0 0 0 3px rgba(94,18,4,.14)}
 .sh-fnote{margin:0;font-size:var(--t13);color:var(--ink2);line-height:1.45}
-.sh-dfoot{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:var(--sp2);margin-top:var(--sp2)}
+.sh-dfoot{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:var(--sp2);margin-top:var(--sp1)}
 .sh-dfoot .btn.sh-pri{background:var(--maroon);color:#fff}
 .sh-dfoot .btn.sh-danger{background:var(--terra-t);color:#fff}
 .sh-dfoot .btn.sh-pri:hover{background:#7A1A06}
-.sh-danger{padding-top:var(--sp3);border-top:1px solid var(--edge)}
-.sh-danger-btn .ic{color:var(--terra-t)}
+.sh-dfoot .btn.sh-danger:hover{background:#7E3418}
 .sh-pick{display:flex;flex-direction:column;gap:var(--sp2)}
 .sh-opt{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;padding:var(--sp3) var(--sp4);border:0;border-radius:var(--rad2);background:var(--fill,#F5EFE7);text-align:left;cursor:pointer;min-height:56px}      /* a soft fill, no border: the page keeps to two rules (dashboard_audit_lines.js) */
 .sh-opt:hover{background:var(--fill-hot,#EDE4D8)}
+.sh-opt[aria-checked=true]{background:#fff;box-shadow:inset 0 0 0 2px var(--maroon)}
 .sh-opt:focus-visible{box-shadow:0 0 0 2px var(--maroon)}
 .sh-opt-t{font-weight:600;color:var(--maroon)}
 .sh-opt-h{font-size:var(--t13);color:var(--ink2)}
-@media (max-width:640px){.sh-ov{align-items:flex-end;padding:0}.sh-dlg{max-width:none;border-radius:var(--rad3) var(--rad3) 0 0;max-height:92dvh}.sh-fld input,.sh-fld select,.sh-fld textarea{font-size:16px;min-height:44px}.sh-fld select{height:44px}}
-@media print{.sh-bar,.sh-tools,.sh-filters,.sh-del,.sh-sort{display:none!important}.sh-scroll{max-height:none;overflow:visible}}
+
+/* a phone: the tabs get a row of their own, the three buttons share the row under them */
+@media (max-width:760px){
+  .sh-tab{max-width:min(300px,64vw)}
+  .sh-bar{flex-direction:column;align-items:stretch;gap:var(--sp3)}
+  .sh-acts{flex:1 1 auto}
+  .sh-acts .btn{flex:1 1 0;padding:0 var(--sp3)}
+  .sh-acts .btn .bt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .sh-b-sheet>.ic,.sh-b-file>.ic{display:none}
+  .sh-gacts{width:100%}
+  .sh-gacts .btn{flex:1 1 0}
+  .sh-q{max-width:none;flex-basis:100%}
+  .sh-filters .sh-pick-sel{width:100%;flex:1 1 100%}
+}
+@media (max-width:640px){.sh-ov{align-items:flex-end;padding:0}.sh-dlg{max-width:none;border-radius:var(--rad3) var(--rad3) 0 0;max-height:92dvh}.sh-fld input,.sh-fld select,.sh-fld textarea{font-size:16px;min-height:44px}.sh-fld select{height:44px}
+  .sh-msg{bottom:var(--sp4);left:var(--sp4);right:var(--sp4);max-width:none;transform:none}}
+@media print{.sh-bar,.sh-gbar,.sh-gfoot,.sh-del,.sh-hchev,.sh-msg,.sh-menu{display:none!important}.sh-scroll{max-height:none;overflow:visible}}
 
 /* the unlock screen of the hosted dashboard (T807); the file build never includes it */
 #lock{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:1.5rem;background:#FDFDFD}
@@ -19424,9 +19490,12 @@ M.linkContentCard = function (r, rows) {
   var today = function () { var d = new Date(), p = function (n) { return (n < 10 ? '0' : '') + n; }; return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()); };
   S.today = today;
   S.ico = function (d) { return M.s('svg', { class: 'ic', 'aria-hidden': 'true', viewBox: '0 0 24 24' }, [M.s('g', { fill: 'none', stroke: 'currentColor', 'stroke-width': '1.7', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, [M.s('path', { d: d })])]); };
-  S.ICONS = { plus: 'M12 5v14M5 12h14', undo: 'M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3', trash: 'M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12', up: 'M12 15V4M7.5 8.5L12 4l4.5 4.5M5 19.5h14', down: 'M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19.5h14', more: 'M5 12h.01M12 12h.01M19 12h.01', sync: 'M20 11a8 8 0 0 0-14.9-3M4 5v4h4M4 13a8 8 0 0 0 14.9 3M20 19v-4h-4' };
-  S.btn = function (text, icon, cls, fn, label) {
-    return h('button', { type: 'button', class: 'btn' + (cls ? ' ' + cls : ''), 'aria-label': label || null, onclick: fn }, [icon ? S.ico(S.ICONS[icon]) : null, h('span', { class: 'bt', text: text })]);
+  S.ICONS = { plus: 'M12 5v14M5 12h14', undo: 'M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3', trash: 'M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12', up: 'M12 15V4M7.5 8.5L12 4l4.5 4.5M5 19.5h14', down: 'M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19.5h14', more: 'M5 12h.01M12 12h.01M19 12h.01', sync: 'M20 11a8 8 0 0 0-14.9-3M4 5v4h4M4 13a8 8 0 0 0 14.9 3M20 19v-4h-4',
+    edit: 'M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4', copy: 'M8 8h11v12H8zM5 16V4h11', left: 'M15 6l-6 6 6 6', right: 'M9 6l6 6-6 6', asc: 'M12 19V5M6.5 10.5L12 5l5.5 5.5', desc: 'M12 5v14M6.5 13.5L12 19l5.5-5.5',
+    sliders: 'M4 7h10M18 7h2M4 17h2M10 17h10M14 4v6M6 14v6', chev: 'M6 9l6 6 6-6', files: 'M4 7a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z', clear: 'M6 6l12 12M18 6L6 18' };
+  /* caret = true adds a small chevron at the end: the button opens a menu */
+  S.btn = function (text, icon, cls, fn, label, caret) {
+    return h('button', { type: 'button', class: 'btn' + (cls ? ' ' + cls : ''), 'aria-label': label || null, 'aria-haspopup': caret ? 'menu' : null, onclick: fn }, [icon ? S.ico(S.ICONS[icon]) : null, h('span', { class: 'bt', text: text }), caret ? h('span', { class: 'sh-caret' }, [S.ico(S.ICONS.chev)]) : null]);
   };
 
   /* ---------------------------------------------------------------- the window */
@@ -19468,55 +19537,84 @@ M.linkContentCard = function (r, rows) {
     }
     document.addEventListener('keydown', key, true);
     open = api;
-    var f = opts.focus ? dlg.querySelector(opts.focus) : dlg.querySelector('input, select, textarea, .sh-dfoot button');
+    var f = opts.focus ? dlg.querySelector(opts.focus) : dlg.querySelector('.sh-dfoot button') || dlg.querySelector('input, select, textarea');
     (f || dlg).focus({ preventScroll: true });
     return api;
   };
-  var field = function (label, control, note) { return h('div', { class: 'sh-fld' }, [h('label', { text: label }), control, note ? h('p', { class: 'sh-fnote', text: note }) : null]); };
+  var field = S.field = function (label, control, note) { return h('div', { class: 'sh-fld' }, [h('label', { text: label }), control, note ? h('p', { class: 'sh-fnote', text: note }) : null]); };
+  /* a yes or no question before anything is deleted. `text` is one sentence or a list of them (a node in the list is used as it is). Focus starts on Cancel, so a stray Enter never deletes. */
   S.confirm = function (title, text, label, run) {
-    return S.modal(title, [h('p', { text: text })], [{ text: 'Cancel' }, { text: label, kind: 'danger', run: run }]);
+    var lines = Array.isArray(text) ? text : [text];
+    return S.modal(title, lines.map(function (t) { return typeof t === 'string' ? h('p', { text: t }) : t; }), [{ text: 'Cancel' }, { text: label, kind: 'danger', run: run }]);
   };
+  S.clip = function (t, n) { t = String(t || '').replace(/\s+/g, ' ').trim(); return t.length > n ? t.slice(0, n - 1) + '...' : t; };
 
-  /* ---------------------------------------------------------------- new sheet: start from one of her own layouts */
-  S.templateList = function (done) {
+  /* ---------------------------------------------------------------- new sheet: a name and a layout */
+  S.templateList = function (done) {      /* the empty page: one press makes the sheet */
     var list = h('div', { class: 'sh-pick' });
     ['complaints', 'recurring', 'blank'].forEach(function (k) {
       var t = S.TEMPLATES[k];
       list.appendChild(h('button', { type: 'button', class: 'sh-opt', onclick: function () {
-        if (S.data.sheets.length >= S.MAX_SHEETS) { if (open) open.close(true); done({ msg: 'That is the most sheets this page keeps (' + S.MAX_SHEETS + '). Delete one first.' }); return; }
+        if (S.data.sheets.length >= S.MAX_SHEETS) { if (open) open.close(true); done({ msg: 'That is the most sheets this page keeps (' + S.MAX_SHEETS + '). Delete one first.', warn: true }); return; }
         S.snap(); S.add(S.fromTemplate(k)); S.saveSoon(); if (open) open.close(true); done({});
       } }, [h('span', { class: 'sh-opt-t', text: t.label }), h('span', { class: 'sh-opt-h', text: t.hint })]));
     });
     return list;
   };
   S.newSheetDialog = function (done) {
-    S.modal('New sheet', [h('p', { class: 'sh-fnote', text: 'Pick a layout. You can rename it and change every column afterwards.' }), S.templateList(done)], [{ text: 'Cancel' }]);
+    var name = h('input', { type: 'text', maxlength: '80', placeholder: 'For example: December returns', 'aria-label': 'Sheet name', autocomplete: 'off' });
+    var pick = 'blank', opts = [], list = h('div', { class: 'sh-pick', role: 'radiogroup', 'aria-label': 'Start from' });
+    ['blank', 'complaints', 'recurring'].forEach(function (k) {
+      var t = S.TEMPLATES[k];
+      var b = h('button', { type: 'button', class: 'sh-opt', role: 'radio', 'aria-checked': k === pick ? 'true' : 'false', onclick: function () {
+        pick = k; opts.forEach(function (o) { o.b.setAttribute('aria-checked', o.k === k ? 'true' : 'false'); });
+      } }, [h('span', { class: 'sh-opt-t', text: t.label }), h('span', { class: 'sh-opt-h', text: t.hint })]);
+      opts.push({ k: k, b: b }); list.appendChild(b);
+    });
+    S.modal('New sheet', [field('Name', name), field('Start from', list)], [{ text: 'Cancel' }, { text: 'Create sheet', kind: 'pri', run: function () {
+      if (S.data.sheets.length >= S.MAX_SHEETS) { done({ msg: 'That is the most sheets this page keeps (' + S.MAX_SHEETS + '). Delete one first.', warn: true }); return; }
+      var sh = S.fromTemplate(pick), v = name.value.trim(); if (v) sh.name = v.slice(0, 80);
+      S.snap(); S.add(sh); S.saveSoon(); done({});
+    } }], { focus: 'input' });
   };
 
-  /* ---------------------------------------------------------------- sheet options: rename, copy, download, delete */
-  S.sheetDialog = function (sh, done) {
+  /* ---------------------------------------------------------------- one sheet: rename, copy, delete (opened from the menu on its tab) */
+  S.renameDialog = function (sh, done) {
     var name = h('input', { type: 'text', value: sh.name, maxlength: '80', 'aria-label': 'Sheet name', autocomplete: 'off' });
-    var tools = h('div', { class: 'sh-row' }, [
-      S.btn('Download this sheet', 'down', '', function () { S.downloadCsv(sh); }),
-      S.btn('Make a copy', 'plus', '', function () {
-        if (S.data.sheets.length >= S.MAX_SHEETS) { open.close(); done({ msg: 'That is the most sheets this page keeps (' + S.MAX_SHEETS + ').' }); return; }
-        S.snap(); var c = JSON.parse(JSON.stringify(sh)); c.name = (sh.name + ' copy').slice(0, 80); var taken = {}; S.data.sheets.forEach(function (x) { taken[x.id] = 1; }); c.id = S.freshId(taken); S.data.sheets.push(c); S.data.active = c.id; S.saveSoon(); open.close(true); done({});
-      })
-    ]);
-    S.modal('Sheet options', [field('Sheet name', name), field('Take a copy out', tools, 'The file opens in Excel and Google Sheets. Tamil letters stay as they are.'),
-      h('div', { class: 'sh-danger' }, [S.btn('Delete this sheet', 'trash', 'sh-danger-btn', function () {
-        open.close(true);
-        S.confirm('Delete "' + sh.name + '"?', 'It has ' + sh.rows.length + ' row' + (sh.rows.length === 1 ? '' : 's') + '. You can bring it back with Undo until you close this page, so download it first if you want to be safe.', 'Delete sheet', function () {
-          S.snap(); S.removeSheet(sh); S.saveSoon(); done({ msg: 'Sheet "' + sh.name + '" deleted.', undo: true });
-        });
-      })])],
-    [{ text: 'Cancel' }, { text: 'Save name', kind: 'pri', run: function () {
+    S.modal('Rename sheet', [field('Sheet name', name)], [{ text: 'Cancel' }, { text: 'Save name', kind: 'pri', run: function () {
       var v = name.value.trim(); if (!v) { name.focus(); return false; }
       if (v !== sh.name) { S.snap(); sh.name = v.slice(0, 80); S.saveSoon(); } done({});
-    } }]);
+    } }], { focus: 'input' });
+    name.select();
+  };
+  S.copySheet = function (sh, done) {
+    if (S.data.sheets.length >= S.MAX_SHEETS) { done({ msg: 'That is the most sheets this page keeps (' + S.MAX_SHEETS + ').', warn: true }); return; }
+    S.snap(); var c = JSON.parse(JSON.stringify(sh)); c.name = (sh.name + ' copy').slice(0, 80); var taken = {}; S.data.sheets.forEach(function (x) { taken[x.id] = 1; }); c.id = S.freshId(taken);
+    S.data.sheets.push(c); S.data.active = c.id; S.saveSoon(); done({ msg: 'Copy made. It is the tab on the right.' });
+  };
+  var rowsWord = function (n) { return n + ' row' + (n === 1 ? '' : 's'); };
+  /* Every delete asks first (owner, 7 Dec 20:51: "deleting should ask for confirmation, even rows and columns"). Cancel has the focus, so a stray Enter never deletes. Undo stays as a second safety. */
+  S.askDeleteSheet = function (sh, done) {
+    S.confirm('Delete the sheet "' + S.clip(sh.name, 60) + '"?', ['It has ' + rowsWord(sh.rows.length) + ' and ' + sh.cols.length + ' column' + (sh.cols.length === 1 ? '' : 's') + '. Everything in it goes.', 'Changed your mind? Press Undo right after. To be safe, download it first (File menu).'], 'Delete sheet', function () {
+      S.snap(); S.removeSheet(sh); S.saveSoon(); done({ msg: 'Sheet "' + S.clip(sh.name, 60) + '" deleted.', undo: true });
+    });
+  };
+  S.askDeleteRow = function (sh, row, n, done) {
+    var first = ''; sh.cols.some(function (c) { var v = row.v[c.id]; if (v && String(v).trim()) { first = S.clip(v, 90); return true; } return false; });
+    S.confirm('Delete row ' + n + '?', [first ? 'This row starts with: "' + first + '".' : 'This row is empty.', 'The whole row goes. Changed your mind? Press Undo right after.'], 'Delete row', function () {
+      S.snap(); var i = sh.rows.indexOf(row); if (i >= 0) sh.rows.splice(i, 1); S.saveSoon(); done({ msg: 'Row ' + n + ' deleted.', undo: true });
+    });
+  };
+  S.askDeleteColumn = function (sh, col, done) {
+    var used = sh.rows.filter(function (r) { return r.v[col.id]; }).length;
+    S.confirm('Delete the column "' + S.clip(col.name, 60) + '"?', [used ? used + (used === 1 ? ' cell has' : ' cells have') + ' something typed in this column. All of it goes.' : 'This column is empty.', 'Changed your mind? Press Undo right after.'], 'Delete column', function () {
+      S.snap(); sh.cols.splice(sh.cols.indexOf(col), 1); sh.rows.forEach(function (r) { delete r.v[col.id]; });
+      if (S.ui && S.ui.sort && S.ui.sort.col === col.id) S.ui.sort = null; if (S.ui && S.ui.pick) delete S.ui.pick[col.id];
+      S.saveSoon(); done({ msg: 'Column "' + S.clip(col.name, 60) + '" deleted.', undo: true });
+    });
   };
 
-  /* ---------------------------------------------------------------- column settings */
+  /* ---------------------------------------------------------------- column settings (name, kind, choices, width). Move, sort and delete are in the menu on the column heading. */
   S.colDialog = function (sh, col, done, fresh) {      /* fresh: a new column that is added only when Save is pressed */
     var name = h('input', { type: 'text', value: col.name, maxlength: '120', 'aria-label': 'Column name', autocomplete: 'off' });
     var type = h('select', { 'aria-label': 'What goes in this column' }, Object.keys(S.TYPES).map(function (k) { return h('option', { value: k, text: { text: 'Text: words and numbers', choice: 'Dropdown: pick from a list (for example Open, Closed)', date: 'Date: dd/mm/yyyy' }[k], selected: k === col.type }); }));
@@ -19528,28 +19626,13 @@ M.linkContentCard = function (r, rows) {
     optBox.appendChild(fill);
     var sync = function () { optBox.hidden = type.value !== 'choice'; };
     type.addEventListener('change', sync); sync();
-    var at = sh.cols.indexOf(col), body;
-    var move = h('div', { class: 'sh-row' }, [
-      S.btn('Move left', null, 'sm', function () { if (at > 0) { S.snap(); sh.cols.splice(at, 1); sh.cols.splice(at - 1, 0, col); S.saveSoon(); open.close(true); done({}); } }),
-      S.btn('Move right', null, 'sm', function () { if (at < sh.cols.length - 1) { S.snap(); sh.cols.splice(at, 1); sh.cols.splice(at + 1, 0, col); S.saveSoon(); open.close(true); done({}); } })
-    ]);
-    move.children[0].disabled = at === 0; move.children[1].disabled = at === sh.cols.length - 1;
-    var place = field('Place in the sheet', move);
-    var used = sh.rows.filter(function (r) { return r.v[col.id]; }).length;
-    var del = h('div', { class: 'sh-danger' }, [S.btn('Delete this column', 'trash', 'sh-danger-btn', function () {
-      open.close(true);
-      var go = function () { S.snap(); sh.cols.splice(sh.cols.indexOf(col), 1); sh.rows.forEach(function (r) { delete r.v[col.id]; }); if (S.view && S.ui && S.ui.sort && S.ui.sort.col === col.id) S.ui.sort = null; if (S.ui && S.ui.pick) delete S.ui.pick[col.id]; S.saveSoon(); done({ msg: 'Column "' + col.name + '" deleted.', undo: true }); };
-      if (!used) { go(); return; }
-      S.confirm('Delete the column "' + col.name + '"?', used + ' row' + (used === 1 ? ' has' : 's have') + ' something typed in it. You can bring it back with Undo until you close this page.', 'Delete column', function () { go(); });
-    })]);
-    body = fresh ? [field('Column name', name), field('Kind of column', type), optBox, field('Width', wide)] : [field('Column name', name), field('Kind of column', type), optBox, field('Width', wide), place, del];
-    S.modal(fresh ? 'New column' : 'Column settings', body,
+    S.modal(fresh ? 'New column' : 'Column settings', [field('Column name', name), field('Kind of column', type), optBox, field('Width', wide)],
       [{ text: 'Cancel' }, { text: 'Save', kind: 'pri', run: function () {
         var v = name.value.trim(); if (!v) { name.focus(); return false; }
         var list = []; opts.value.split('\n').forEach(function (x) { x = x.trim().slice(0, 80); if (x && list.indexOf(x) < 0 && list.length < 30) list.push(x); });
         if (type.value === 'choice' && !list.length) { opts.focus(); optBox.querySelector('.sh-fnote').textContent = 'Type at least one choice, one on each line.'; return false; }
         S.snap(); if (fresh) sh.cols.push(col); col.name = v.slice(0, 120); col.type = type.value; col.w = wide.value; col.opts = type.value === 'choice' ? list : col.opts; S.saveSoon(); done({});
-      } }]);
+      } }], { focus: 'input' });
   };
 
   /* ---------------------------------------------------------------- files: download one sheet, download everything (a backup), open a file */
@@ -19583,6 +19666,184 @@ M.linkContentCard = function (r, rows) {
       S.snap(); S.add(r.sheet); S.saveSoon();
       done({ msg: 'Opened "' + r.sheet.name + '" with ' + r.sheet.rows.length + ' rows.' + (r.bad ? ' Some letters could not be read. In Excel use Save As, then "CSV UTF-8", and open it again.' : ''), warn: !!r.bad });
     }, function () { done({ msg: 'That file could not be read.' }); });
+  };
+})();
+
+/* mazo dashboard: the SHEETS page, the grid (T1410, 7 Dec 2026). The data and its safeguards are in dashboard_92_sheets_store.js, the windows in dashboard_92_sheets_dialogs.js, the menu in
+   dashboard_92_sheets_menu.js, the page around the grid in dashboard_92_sheets_view.js.
+   Typing in a cell never redraws the page (so the cursor never jumps); adding, deleting, sorting and changing a column redraw the grid only. Rows show 100 at a time. Sorting and the filter
+   only change what is SHOWN, never the order stored.
+   A column heading is one button that opens a menu (settings, sort, move, delete). The trash can on a row asks before it deletes.
+   Keys: Tab and Shift+Tab move between cells. Enter moves to the cell below on a computer (Shift+Enter or Alt+Enter adds a new line inside the cell); on a phone Enter adds a new line, because there
+   is no Shift key. While Tamil is being composed, Enter is left alone. */
+(function () {
+  var S = M.SH, h = M.h;
+  var coarse = function () { return window.matchMedia && window.matchMedia('(pointer: coarse)').matches; };
+  var SORT_WORD = { asc: 'ascending', desc: 'descending' };
+
+  /* ---------------------------------------------------------------- a cell */
+  var grow = S.grow = function (ta) { ta.style.height = 'auto'; ta.style.height = (ta.scrollHeight + 2) + 'px'; };
+  var below = function (el, dir) {
+    var td = el.closest('td'), tr = td && td.parentNode, next = tr && (dir > 0 ? tr.nextElementSibling : tr.previousElementSibling);
+    if (!next || !next.querySelector('td')) return false;
+    var idx = Array.prototype.indexOf.call(tr.children, td), t = next.children[idx] && next.children[idx].querySelector('.sh-c');
+    if (!t) return false; t.focus(); if (t.select && t.tagName === 'TEXTAREA') { t.setSelectionRange(t.value.length, t.value.length); } return true;
+  };
+  var cell = function (sh, col, row, n) {
+    var label = col.name + ', row ' + n, el, snapped = false;
+    var edit = function (v) {
+      if (!snapped) { S.snap(); snapped = true; }
+      if (v === '') delete row.v[col.id]; else row.v[col.id] = v.slice(0, 20000);
+      S.saveSoon(); S.paintStatus();
+    };
+    if (col.type === 'choice') {
+      var cur = row.v[col.id] || '', opts = col.opts.slice();
+      if (cur && opts.indexOf(cur) < 0) opts.push(cur);      /* a value that is no longer a choice stays visible */
+      el = h('select', { class: 'sh-c sh-sel', 'aria-label': label }, [h('option', { value: '', text: '' })].concat(opts.map(function (o) { return h('option', { value: o, text: o, selected: o === cur }); })));
+      el.addEventListener('change', function () { edit(el.value); snapped = false; });
+      return el;
+    }
+    if (col.type === 'date') {
+      el = h('input', { type: 'text', class: 'sh-c', inputmode: 'numeric', autocomplete: 'off', placeholder: 'dd/mm/yyyy', 'aria-label': label + ', date as dd/mm/yyyy', value: row.v[col.id] || '' });
+      el.addEventListener('input', function (e) { if (M.dpMask) M.dpMask(el, e.inputType ? e.inputType.indexOf('delete') < 0 : true); edit(el.value); });
+      el.addEventListener('blur', function () {
+        snapped = false; var v = el.value.trim(); if (!v || !M.dpParse) { el.removeAttribute('aria-invalid'); return; }
+        var p = M.dpParse(v);
+        if (p.bad) { el.setAttribute('aria-invalid', 'true'); S.say({ msg: 'Row ' + n + ', ' + col.name + ': ' + p.why, warn: true }); }
+        else { el.removeAttribute('aria-invalid'); if (p.text !== el.value) { el.value = p.text; edit(p.text); snapped = false; } }
+      });
+    } else {
+      el = h('textarea', { class: 'sh-c', rows: '1', spellcheck: 'false', autocomplete: 'off', 'aria-label': label });
+      el.value = row.v[col.id] || '';
+      el.addEventListener('input', function () { edit(el.value); grow(el); });
+      el.addEventListener('blur', function () { snapped = false; });
+    }
+    el.addEventListener('keydown', function (e) {
+      if (e.key !== 'Enter' || e.isComposing || e.keyCode === 229) return;      /* a Tamil letter still being composed: leave Enter alone */
+      if (e.altKey && el.tagName === 'TEXTAREA') { e.preventDefault(); el.setRangeText('\n', el.selectionStart, el.selectionEnd, 'end'); el.dispatchEvent(new Event('input')); return; }
+      if (e.shiftKey || e.ctrlKey || e.metaKey || coarse()) return;
+      e.preventDefault(); below(el, 1);
+    });
+    return el;
+  };
+
+  /* ---------------------------------------------------------------- the column heading menu */
+  var sortWords = function (c) { return c.type === 'date' ? ['Oldest first', 'Newest first'] : ['A to Z', 'Z to A']; };
+  var setSort = function (c, dir) { S.ui.sort = dir ? { col: c.id, dir: dir } : null; S.ui.limit = 100; S.redraw(); };
+  var moveCol = function (sh, c, d) {
+    var at = sh.cols.indexOf(c), to = at + d; if (to < 0 || to >= sh.cols.length) return;
+    S.snap(); sh.cols.splice(at, 1); sh.cols.splice(to, 0, c); S.saveSoon(); S.redraw();
+  };
+  var colMenu = function (sh, c, anchor) {
+    var at = sh.cols.indexOf(c), on = S.ui.sort && S.ui.sort.col === c.id ? S.ui.sort.dir : '', w = sortWords(c);
+    var items = [
+      { text: 'Column settings', icon: 'edit', run: function () { S.colDialog(sh, c, S.after); } },
+      { sep: true },
+      { text: 'Sort ' + w[0].toLowerCase(), icon: 'asc', on: on === 'asc', run: function () { setSort(c, 'asc'); } },
+      { text: 'Sort ' + w[1].toLowerCase(), icon: 'desc', on: on === 'desc', run: function () { setSort(c, 'desc'); } }
+    ];
+    if (on) items.push({ text: 'Remove sorting', icon: 'clear', run: function () { setSort(c, ''); } });
+    items.push({ sep: true }, { text: 'Move left', icon: 'left', disabled: at === 0, run: function () { moveCol(sh, c, -1); } },
+      { text: 'Move right', icon: 'right', disabled: at === sh.cols.length - 1, run: function () { moveCol(sh, c, 1); } },
+      { sep: true }, { text: 'Delete column', icon: 'trash', danger: true, run: function () { S.askDeleteColumn(sh, c, S.after); } });
+    S.menu(anchor, items);
+  };
+
+  /* ---------------------------------------------------------------- the grid */
+  S.gridEl = function (sh) {
+    if (!sh.cols.length) return h('div', { class: 'sh-gridbox' }, [M.empty('This sheet has no columns.', 'Press Add column to start.')]);
+    var rows = S.view(sh, S.ui), shown = rows.slice(0, S.ui.limit);
+    var head = h('tr', null, [h('th', { scope: 'col', class: 'sh-no', 'aria-label': 'Row number' }, [h('span', { text: '#' })])].concat(sh.cols.map(function (c) {
+      var on = S.ui.sort && S.ui.sort.col === c.id ? S.ui.sort.dir : '';
+      return h('th', { scope: 'col', style: 'width:' + S.WIDTHS[c.w] + 'px;min-width:' + S.WIDTHS[c.w] + 'px', 'aria-sort': on ? SORT_WORD[on] : null }, [
+        h('button', { type: 'button', class: 'sh-hname' + (on ? ' sorted' : ''), 'aria-haspopup': 'menu', 'aria-label': 'Column ' + c.name + (on ? ', sorted ' + SORT_WORD[on] : '') + ', open the column menu', title: 'Column menu',
+          onclick: function (e) { colMenu(sh, c, e.currentTarget); } },
+          [h('span', { class: 'sh-hn', text: c.name }), on ? S.ico(S.ICONS[on]) : null, h('span', { class: 'sh-hchev' }, [S.ico(S.ICONS.chev)])])]);
+    })));
+    var body = h('tbody');
+    shown.forEach(function (it) {
+      var tr = h('tr', null, [h('th', { scope: 'row', class: 'sh-no' }, [h('span', { class: 'sh-n', text: String(it.n) }),
+        h('button', { type: 'button', class: 'sh-del', 'aria-label': 'Delete row ' + it.n, title: 'Delete row', onclick: function () { S.askDeleteRow(sh, it.r, it.n, S.after); } }, [S.ico(S.ICONS.trash)])])]);
+      sh.cols.forEach(function (c) { tr.appendChild(h('td', null, [cell(sh, c, it.r, it.n)])); });
+      body.appendChild(tr);
+    });
+    var tbl = h('table', { class: 'sh-grid' + (sh.cols[0].w === 'l' ? '' : ' frz') }, [h('caption', { class: 'sr-only', text: sh.name }), h('thead', null, [head]), body]);
+    var out = [h('div', { class: 'sh-scroll', tabindex: '-1' }, [tbl])];
+    if (!shown.length) out.push(M.empty(sh.rows.length ? 'No rows match.' : 'No rows yet.', sh.rows.length ? 'Clear the search above to see every row.' : 'Press Add row.'));
+    var foot = [S.btn('Add row', 'plus', 'sh-ghost', function () { S.addRow(sh); })];
+    if (rows.length > shown.length) foot.push(S.btn('Show ' + Math.min(100, rows.length - shown.length) + ' more rows (' + (rows.length - shown.length) + ' hidden)', null, 'sh-ghost', function () { S.ui.limit += 100; S.redraw(); }));
+    foot.push(h('span', { class: 'sh-count', 'aria-live': 'polite' }));
+    out.push(h('div', { class: 'sh-gfoot' }, foot));
+    return h('div', { class: 'sh-gridbox' }, out);
+  };
+})();
+
+/* mazo dashboard: the SHEETS page, one small menu (T1410, 7 Dec 2026).
+   Owner, 7 Dec 20:51: "improve the UX ... adding deleting sheets should be easy ... overall see how easy it is to navigate." The sheet, the column and the File buttons each open this menu, so
+   every action is one click away instead of two windows deep.
+   S.menu(anchorButton, items, opts): items = [{ text, icon, run, danger, disabled, on }, { sep: true }]; opts.right = line the menu's right edge up with the button.
+   One menu is open at a time. Keys: arrows, Home, End move, Enter or Space picks, Escape closes and gives the focus back, Tab closes. A click outside or a resize closes it, and so does a scroll that moves its
+   button (a scroll that leaves the button where it is, such as the grid putting its own scroll position back after a redraw, does not).
+   The menu closes BEFORE its action runs and the focus goes back to the button first, so a window opened by the action returns focus to the button when it closes. */
+(function () {
+  var S = M.SH = M.SH || {};
+  var h = M.h, cur = null;
+
+  var close = function (back) {
+    if (!cur) return;
+    var c = cur; cur = null;
+    document.removeEventListener('pointerdown', c.out, true); document.removeEventListener('keydown', c.key, true);
+    window.removeEventListener('resize', c.away); window.removeEventListener('scroll', c.scroll, true);
+    if (c.panel.parentNode) c.panel.parentNode.removeChild(c.panel);
+    c.anchor.setAttribute('aria-expanded', 'false');
+    if (back && c.anchor.isConnected) { try { c.anchor.focus({ preventScroll: true }); } catch (e) { /* nothing */ } }
+  };
+  S.menuClose = close;
+  S.menuIsOpen = function () { return !!cur; };
+
+  S.menu = function (anchor, items, opts) {
+    opts = opts || {};
+    if (cur && cur.anchor === anchor) { close(true); return null; }      /* pressing the same button again closes it */
+    close(false);
+    var panel = h('div', { class: 'sh-menu', role: 'menu' }), btns = [];
+    items.forEach(function (it) {
+      if (it.sep) { panel.appendChild(h('div', { class: 'sh-msep', role: 'separator' })); return; }
+      var b = h('button', { type: 'button', role: 'menuitem', class: 'sh-mi' + (it.danger ? ' danger' : '') + (it.on ? ' on' : ''), tabindex: '-1', disabled: it.disabled ? true : null }, [it.icon ? S.ico(S.ICONS[it.icon]) : h('span', { class: 'sh-mi-gap' }), h('span', { class: 'sh-mi-t', text: it.text })]);
+      b.addEventListener('click', function () { close(true); if (it.run) it.run(); });
+      panel.appendChild(b); if (!it.disabled) btns.push(b);
+    });
+    document.body.appendChild(panel);
+    var place = function () {
+      var r = anchor.getBoundingClientRect(), vw = document.documentElement.clientWidth, vh = window.innerHeight, w = panel.offsetWidth, ht = panel.offsetHeight;
+      var left = opts.right ? r.right - w : r.left; left = Math.max(8, Math.min(left, vw - w - 8));
+      var top = r.bottom + 4; if (top + ht > vh - 8 && r.top - ht - 4 >= 8) top = r.top - ht - 4;
+      panel.style.left = left + 'px'; panel.style.top = Math.max(8, top) + 'px';
+    };
+    place();
+    var at0 = anchor.getBoundingClientRect();
+    anchor.setAttribute('aria-expanded', 'true');
+    var move = function (d) {
+      var i = btns.indexOf(document.activeElement); i = i < 0 ? (d > 0 ? 0 : btns.length - 1) : (i + d + btns.length) % btns.length;
+      if (btns[i]) btns[i].focus({ preventScroll: true });
+    };
+    var c = cur = {
+      anchor: anchor, panel: panel,
+      out: function (e) { if (!panel.contains(e.target) && !anchor.contains(e.target)) close(false); },
+      key: function (e) {
+        if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(true); }
+        else if (e.key === 'ArrowDown') { e.preventDefault(); move(1); }
+        else if (e.key === 'ArrowUp') { e.preventDefault(); move(-1); }
+        else if (e.key === 'Home') { e.preventDefault(); if (btns[0]) btns[0].focus({ preventScroll: true }); }
+        else if (e.key === 'End') { e.preventDefault(); if (btns.length) btns[btns.length - 1].focus({ preventScroll: true }); }
+        else if (e.key === 'Tab') { e.preventDefault(); close(true); }
+      },
+      away: function () { close(false); },
+      scroll: function (e) { if (panel.contains(e.target)) return; var r = anchor.getBoundingClientRect(); if (!anchor.isConnected || Math.abs(r.top - at0.top) > 1 || Math.abs(r.left - at0.left) > 1) close(false); }
+    };
+    document.addEventListener('pointerdown', c.out, true); document.addEventListener('keydown', c.key, true);
+    window.addEventListener('resize', c.away); window.addEventListener('scroll', c.scroll, true);
+    if (btns[0]) btns[0].focus({ preventScroll: true });
+    return panel;
   };
 })();
 
@@ -19831,12 +20092,17 @@ M.linkContentCard = function (r, rows) {
   };
 })();
 
-/* mazo dashboard: the SHEETS page, the drawing (T1410, 7 Dec 2026). The data and its safeguards are in dashboard_92_sheets_store.js, the windows in dashboard_92_sheets_dialogs.js.
-   Owner, 7 Dec: "like a excel but on dashboard itself. She should have ability to add or delete sheets, edit content etc ... not automation, for madhu to manually use like a excel".
-   The page: a status line, one row of buttons, one tab per sheet, a filter row, then the grid. Typing in a cell never redraws the page (so the cursor never jumps); adding, deleting, sorting and
-   changing a column redraw the grid only. Rows show 100 at a time. Sorting and the filter only change what is SHOWN, never the order stored.
-   Keys: Tab and Shift+Tab move between cells. Enter moves to the cell below on a computer (Shift+Enter or Alt+Enter adds a new line inside the cell); on a phone Enter adds a new line, because there
-   is no Shift key. While Tamil is being composed, Enter is left alone. The "/" search key does not fire while typing (dashboard_09_search.js). */
+/* mazo dashboard: the SHEETS page, the page around the grid (T1410, 7 Dec 2026). The data and its safeguards are in dashboard_92_sheets_store.js, the windows in dashboard_92_sheets_dialogs.js,
+   the menu in dashboard_92_sheets_menu.js, the grid in dashboard_92_sheets_grid.js.
+   Owner, 7 Dec: "like a excel but on dashboard itself. She should have ability to add or delete sheets, edit content etc". Owner, 7 Dec 20:51: "improve the UX, check spacing, adding deleting
+   sheets should be easy, overall see how easy it is to navigate, deleting should ask for confirmation".
+   THE PAGE, top to bottom:
+     1. the sheet bar: one tab per sheet, then New sheet, This sheet (rename, copy, move, delete) and File (open a file, downloads, sync now);
+     2. the grid bar: search, the "show only" pick of a dropdown column, Add column, Undo;
+     3. the grid;
+     4. under the grid: Add row, and how many rows and columns.
+   The saved line ("Saved on every device at 21:03") is the first thing on the page, so it is always in view.
+   A message after an action ("Row 3 deleted. Undo") floats at the bottom of the screen for a few seconds, so the page never jumps. Every delete asks first. */
 (function () {
   var S = M.SH, h = M.h;
   var group = M.GROUPS.filter(function (g) { return g[0] === 'Operations'; })[0];
@@ -19845,144 +20111,43 @@ M.linkContentCard = function (r, rows) {
   M.ORDER.push('sheets');
 
   S.ui = { q: '', pick: {}, sort: null, limit: 100 };
-  var root = null, statusEl = null, msgEl = null, coarse = function () { return window.matchMedia && window.matchMedia('(pointer: coarse)').matches; };
-  var SORT_WORD = { asc: 'ascending', desc: 'descending' };
+  var root = null, statusEl = null, snack = null, snackT = 0;
+  var hhmm = function (d) { return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); };
 
-  /* ---------------------------------------------------------------- status and messages */
+  /* ---------------------------------------------------------------- status (the first line of the page) and the floating message */
   S.paintStatus = function () {
     if (!statusEl || !statusEl.isConnected) return;
-    var bad = S.storage === false || S.failed, t, sy = !bad && !S.dirty && S.sync && S.sync.text ? S.sync.text() : null;
-    if (S.storage === false) t = 'This browser does not allow saving, so your sheets will be lost when you close the page. Download a backup before you leave.';
-    else if (S.failed) t = 'Could not save here (the browser is full or blocks it). Download a backup now so nothing is lost.';
-    else if (S.dirty) t = 'Saving...';
-    else if (sy) t = sy.text;
-    else t = 'Saved in this browser' + (S.savedAt ? ' at ' + ('0' + S.savedAt.getHours()).slice(-2) + ':' + ('0' + S.savedAt.getMinutes()).slice(-2) : '') + '.';
+    var bad = S.storage === false || S.failed, t, warn = bad, ok = false, sy = !bad && !S.dirty && S.sync && S.sync.text ? S.sync.text() : null;
     var any = S.data.sheets.some(function (s) { return s.rows.length; });
-    var old = S.data.backup && (Date.now() - new Date(S.data.backup + 'T00:00:00').getTime()) > 14 * 864e5;
-    t += any ? (S.data.backup ? ' Last backup downloaded ' + M.fd(S.data.backup) + '.' : ' No backup downloaded yet.') : '';
-    var sbtn = root && root.querySelector('.sh-syncbtn'); if (sbtn) sbtn.hidden = !(S.sync && S.sync.on() && S.sync.state !== 'signin');
-    statusEl.textContent = t; statusEl.classList.toggle('warn', bad || !!(sy && sy.warn) || (any && (!S.data.backup || old)));
+    if (S.storage === false) t = 'This browser does not allow saving, so your sheets will be lost when you close the page. Download a spare copy from the File menu before you leave.';
+    else if (S.failed) t = 'Could not save here (the browser is full or blocks it). Download a spare copy from the File menu now so nothing is lost.';
+    else if (S.dirty) t = 'Saving...';
+    else if (sy) { t = sy.text; warn = !!sy.warn; ok = !sy.warn && sy.text.indexOf('every device') > 0; }
+    else {
+      t = 'Saved in this browser' + (S.savedAt ? ' at ' + hhmm(S.savedAt) : '') + '.';
+      var old = S.data.backup && (Date.now() - new Date(S.data.backup + 'T00:00:00').getTime()) > 14 * 864e5;
+      if (any && (!S.data.backup || old)) { t += ' No recent spare copy: File, then Download all sheets.'; warn = true; }
+    }
+    statusEl.textContent = t; statusEl.classList.toggle('warn', warn); statusEl.classList.toggle('ok', ok && !warn);
   };
   S.afterSave = S.paintStatus;
   var say = S.say = function (res) {
     res = res || {};
-    if (msgEl && msgEl.isConnected) {
-      M.clear(msgEl); msgEl.classList.toggle('warn', !!res.warn);
-      if (res.msg) {
-        msgEl.appendChild(h('span', { text: res.msg }));
-        if (res.undo) msgEl.appendChild(h('button', { type: 'button', class: 'link', text: 'Undo', onclick: function () { doUndo(); } }));
-      }
-    }
+    clearTimeout(snackT);
+    if (!snack || !snack.isConnected) { snack = h('div', { class: 'sh-msg', role: 'status', 'aria-live': 'polite', hidden: true }); document.body.appendChild(snack); }
+    M.clear(snack); snack.classList.toggle('warn', !!res.warn); snack.hidden = !res.msg;
+    if (!res.msg) return;
+    snack.appendChild(h('span', { class: 'sh-msg-t', text: res.msg }));
+    if (res.undo) snack.appendChild(h('button', { type: 'button', class: 'link', text: 'Undo', onclick: function () { doUndo(); } }));
+    snack.appendChild(h('button', { type: 'button', class: 'sh-msg-x', 'aria-label': 'Dismiss', onclick: function () { say({}); } }, [S.ico(S.ICONS.clear)]));
+    snackT = setTimeout(function () { say({}); }, res.undo || res.warn ? 12000 : 6000);
   };
-  var doUndo = function () { if (S.undoOne()) { S.saveSoon(); S.redraw(); say({ msg: 'Undone.' }); } };
-  var after = function (res) { S.redraw(); say(res); };
-  var visibleRows = function () { return S.view(S.sheet(), S.ui); };
+  window.addEventListener('hashchange', function () { if (snack) say({}); });
+  var doUndo = function () { if (S.undoOne()) { S.saveSoon(); S.redraw(); say({ msg: 'Undone.' }); } else say({ msg: 'Nothing to undo.' }); };
+  var after = S.after = function (res) { S.redraw(); say(res); };
 
-  /* ---------------------------------------------------------------- a cell */
-  var grow = function (ta) { ta.style.height = 'auto'; ta.style.height = (ta.scrollHeight + 2) + 'px'; };
-  var below = function (el, dir) {
-    var td = el.closest('td'), tr = td && td.parentNode, next = tr && (dir > 0 ? tr.nextElementSibling : tr.previousElementSibling);
-    if (!next) return false;
-    var idx = Array.prototype.indexOf.call(tr.children, td), t = next.children[idx] && next.children[idx].querySelector('.sh-c');
-    if (!t) return false; t.focus(); if (t.select && t.tagName === 'TEXTAREA') { t.setSelectionRange(t.value.length, t.value.length); } return true;
-  };
-  var cell = function (sh, col, row, n) {
-    var label = col.name + ', row ' + n, el, snapped = false;
-    var edit = function (v) {
-      if (!snapped) { S.snap(); snapped = true; }
-      if (v === '') delete row.v[col.id]; else row.v[col.id] = v.slice(0, 20000);
-      S.saveSoon(); S.paintStatus();
-    };
-    if (col.type === 'choice') {
-      var cur = row.v[col.id] || '', opts = col.opts.slice();
-      if (cur && opts.indexOf(cur) < 0) opts.push(cur);      /* a value that is no longer a choice stays visible */
-      el = h('select', { class: 'sh-c sh-sel', 'aria-label': label }, [h('option', { value: '', text: '' })].concat(opts.map(function (o) { return h('option', { value: o, text: o, selected: o === cur }); })));
-      el.addEventListener('change', function () { edit(el.value); snapped = false; });
-      return el;
-    }
-    if (col.type === 'date') {
-      el = h('input', { type: 'text', class: 'sh-c', inputmode: 'numeric', autocomplete: 'off', placeholder: 'dd/mm/yyyy', 'aria-label': label + ', date as dd/mm/yyyy', value: row.v[col.id] || '' });
-      el.addEventListener('input', function (e) { if (M.dpMask) M.dpMask(el, e.inputType ? e.inputType.indexOf('delete') < 0 : true); edit(el.value); });
-      el.addEventListener('blur', function () {
-        snapped = false; var v = el.value.trim(); if (!v || !M.dpParse) { el.removeAttribute('aria-invalid'); return; }
-        var p = M.dpParse(v);
-        if (p.bad) { el.setAttribute('aria-invalid', 'true'); say({ msg: 'Row ' + n + ', ' + col.name + ': ' + p.why, warn: true }); }
-        else { el.removeAttribute('aria-invalid'); if (p.text !== el.value) { el.value = p.text; edit(p.text); snapped = false; } }
-      });
-    } else {
-      el = h('textarea', { class: 'sh-c', rows: '1', spellcheck: 'false', autocomplete: 'off', 'aria-label': label });
-      el.value = row.v[col.id] || '';
-      el.addEventListener('input', function () { edit(el.value); grow(el); });
-      el.addEventListener('blur', function () { snapped = false; });
-    }
-    el.addEventListener('keydown', function (e) {
-      if (e.key !== 'Enter' || e.isComposing || e.keyCode === 229) return;      /* a Tamil letter still being composed: leave Enter alone */
-      if (e.altKey && el.tagName === 'TEXTAREA') { e.preventDefault(); el.setRangeText('\n', el.selectionStart, el.selectionEnd, 'end'); el.dispatchEvent(new Event('input')); return; }
-      if (e.shiftKey || e.ctrlKey || e.metaKey || coarse()) return;
-      e.preventDefault(); below(el, 1);
-    });
-    return el;
-  };
-
-  /* ---------------------------------------------------------------- the grid */
-  var sortBtn = function (col) {
-    var on = S.ui.sort && S.ui.sort.col === col.id ? S.ui.sort.dir : '';
-    var b = h('button', { type: 'button', class: 'sh-sort' + (on ? ' on' : ''), 'aria-label': 'Sort by ' + col.name + (on ? ', now ' + SORT_WORD[on] + ', press to change' : ''),
-      onclick: function () { S.ui.sort = !on ? { col: col.id, dir: 'asc' } : on === 'asc' ? { col: col.id, dir: 'desc' } : null; S.ui.limit = 100; S.redraw(); } }, [S.ico(on === 'desc' ? 'M12 5v14M6.5 13.5L12 19l5.5-5.5' : on === 'asc' ? 'M12 19V5M6.5 10.5L12 5l5.5 5.5' : 'M8 4v16M4.5 16.5L8 20l3.5-3.5M16 20V4M12.5 7.5L16 4l3.5 3.5')]);
-    return b;
-  };
-  var gridEl = function (sh) {
-    if (!sh.cols.length) return M.empty('This sheet has no columns.', 'Use Add column to start.');
-    var rows = visibleRows(), shown = rows.slice(0, S.ui.limit);
-    var head = h('tr', null, [h('th', { scope: 'col', class: 'sh-no', 'aria-label': 'Row number' }, [h('span', { text: '#' })])].concat(sh.cols.map(function (c) {
-      var on = S.ui.sort && S.ui.sort.col === c.id ? S.ui.sort.dir : '';
-      return h('th', { scope: 'col', style: 'width:' + S.WIDTHS[c.w] + 'px;min-width:' + S.WIDTHS[c.w] + 'px', 'aria-sort': on ? SORT_WORD[on] : null }, [h('div', { class: 'sh-hd' }, [
-        h('button', { type: 'button', class: 'sh-hname', title: 'Column settings', 'aria-label': 'Column settings for ' + c.name, onclick: function () { S.colDialog(sh, c, after); } }, [h('span', { text: c.name })]), sortBtn(c)])]);
-    })));
-    var body = h('tbody');
-    shown.forEach(function (it) {
-      var tr = h('tr', null, [h('th', { scope: 'row', class: 'sh-no' }, [h('span', { class: 'sh-n', text: String(it.n) }),
-        h('button', { type: 'button', class: 'sh-del', 'aria-label': 'Delete row ' + it.n, title: 'Delete row', onclick: function () {
-          S.snap(); sh.rows.splice(sh.rows.indexOf(it.r), 1); S.saveSoon(); S.redraw(); say({ msg: 'Row ' + it.n + ' deleted.', undo: true });
-        } }, [S.ico(S.ICONS.trash)])])]);
-      sh.cols.forEach(function (c) { tr.appendChild(h('td', null, [cell(sh, c, it.r, it.n)])); });
-      body.appendChild(tr);
-    });
-    var tbl = h('table', { class: 'sh-grid' }, [h('caption', { class: 'sr-only', text: sh.name }), h('thead', null, [head]), body]);
-    var wrap = h('div', { class: 'sh-scroll', tabindex: '-1' }, [tbl]);
-    var out = [wrap];
-    if (!shown.length) out.push(M.empty(sh.rows.length ? 'No rows match.' : 'No rows yet.', sh.rows.length ? 'Clear the filter above to see every row.' : 'Use Add row.'));
-    if (rows.length > shown.length) out.push(S.btn('Show ' + Math.min(100, rows.length - shown.length) + ' more rows (' + (rows.length - shown.length) + ' hidden)', null, 'sm', function () { S.ui.limit += 100; S.redraw(); }));
-    return h('div', { class: 'sh-gridbox' }, out);
-  };
-
-  /* ---------------------------------------------------------------- tabs, filters, buttons */
-  var tabs = function () {
-    var list = h('div', { class: 'sh-tabs', role: 'tablist', 'aria-label': 'Your sheets' });
-    S.data.sheets.forEach(function (s) {
-      var on = s.id === S.data.active;
-      var t = h('button', { type: 'button', class: 'sh-tab', role: 'tab', id: 'sh-tab-' + s.id, 'aria-selected': on ? 'true' : 'false', 'aria-controls': 'sh-panel', tabindex: on ? '0' : '-1', title: s.name, text: s.name,
-        onclick: function () { if (S.data.active !== s.id) { S.data.active = s.id; S.ui = { q: '', pick: {}, sort: null, limit: 100 }; S.saveSoon(); S.redraw(); var n = document.getElementById('sh-tab-' + s.id); if (n) n.focus(); } },
-        onkeydown: function (e) {
-          var i = S.data.sheets.indexOf(s), j = e.key === 'ArrowRight' ? i + 1 : e.key === 'ArrowLeft' ? i - 1 : e.key === 'Home' ? 0 : e.key === 'End' ? S.data.sheets.length - 1 : -1;
-          if (j < 0 || j >= S.data.sheets.length) return; e.preventDefault(); document.getElementById('sh-tab-' + S.data.sheets[j].id).click();
-        } });
-      list.appendChild(t);
-    });
-    return list;
-  };
-  var filters = function (sh) {
-    var q = h('input', { type: 'search', class: 'tbl-q sh-q', placeholder: 'Find in this sheet', 'aria-label': 'Find in this sheet', autocomplete: 'off', value: S.ui.q });
-    var t = 0; q.addEventListener('input', function () { clearTimeout(t); t = setTimeout(function () { S.ui.q = q.value; S.ui.limit = 100; S.redrawGrid(); }, 200); });
-    var kids = [q];
-    sh.cols.filter(function (c) { return c.type === 'choice' && c.opts.length; }).slice(0, 3).forEach(function (c) {
-      var sel = h('select', { class: 'sh-pick-sel', 'aria-label': 'Show only: ' + c.name }, [h('option', { value: '', text: c.name + ': all' })].concat(c.opts.map(function (o) { return h('option', { value: o, text: c.name + ': ' + o, selected: S.ui.pick[c.id] === o }); })));
-      sel.addEventListener('change', function () { S.ui.pick[c.id] = sel.value; S.ui.limit = 100; S.redrawGrid(); });
-      kids.push(sel);
-    });
-    return h('div', { class: 'sh-filters' }, kids);
-  };
-  var addRow = function (sh) {
+  /* ---------------------------------------------------------------- rows and columns */
+  S.addRow = function (sh) {
     if (sh.rows.length >= S.MAX_ROWS) { say({ msg: 'A sheet keeps up to ' + S.MAX_ROWS + ' rows. Start another sheet for the rest.', warn: true }); return; }
     if (!sh.cols.length) { say({ msg: 'Add a column first.', warn: true }); return; }
     S.snap(); var r = S.newRow(sh); sh.rows.push(r); S.ui.q = ''; S.ui.pick = {}; S.ui.limit = Math.max(S.ui.limit, sh.rows.length); S.saveSoon(); S.redraw();
@@ -19993,50 +20158,108 @@ M.linkContentCard = function (r, rows) {
     if (sh.cols.length >= S.MAX_COLS) { say({ msg: 'A sheet keeps up to ' + S.MAX_COLS + ' columns.', warn: true }); return; }
     S.colDialog(sh, S.newCol(sh), after, true);
   };
+
+  /* ---------------------------------------------------------------- the sheet bar */
+  var go = function (id) { if (S.data.active !== id) { S.data.active = id; S.ui = { q: '', pick: {}, sort: null, limit: 100 }; S.saveSoon(); S.refocus = '#sh-tab-' + id; S.redraw(); } };
+  var tabs = function () {
+    var list = h('div', { class: 'sh-tabs', role: 'tablist', 'aria-label': 'Your sheets' });
+    S.data.sheets.forEach(function (s) {
+      var on = s.id === S.data.active;
+      list.appendChild(h('button', { type: 'button', class: 'sh-tab', role: 'tab', id: 'sh-tab-' + s.id, 'aria-selected': on ? 'true' : 'false', 'aria-controls': 'sh-panel', tabindex: on ? '0' : '-1', title: s.name, text: s.name,
+        onclick: function () { go(s.id); },
+        ondblclick: function () { go(s.id); S.renameDialog(s, after); },
+        onkeydown: function (e) {
+          var i = S.data.sheets.indexOf(s), j = e.key === 'ArrowRight' ? i + 1 : e.key === 'ArrowLeft' ? i - 1 : e.key === 'Home' ? 0 : e.key === 'End' ? S.data.sheets.length - 1 : -1;
+          if (j < 0 || j >= S.data.sheets.length) return; e.preventDefault(); go(S.data.sheets[j].id);
+        } }));
+    });
+    return list;
+  };
+  var moveSheet = function (sh, d) {
+    var at = S.data.sheets.indexOf(sh), to = at + d; if (to < 0 || to >= S.data.sheets.length) return;
+    S.snap(); S.data.sheets.splice(at, 1); S.data.sheets.splice(to, 0, sh); S.saveSoon(); S.refocus = '[data-menu=sheet]'; S.redraw();
+  };
+  var sheetMenu = function (sh, anchor) {
+    var at = S.data.sheets.indexOf(sh);
+    S.menu(anchor, [
+      { text: 'Rename', icon: 'edit', run: function () { S.renameDialog(sh, after); } },
+      { text: 'Make a copy', icon: 'copy', run: function () { S.copySheet(sh, after); } },
+      { sep: true },
+      { text: 'Move left', icon: 'left', disabled: at === 0, run: function () { moveSheet(sh, -1); } },
+      { text: 'Move right', icon: 'right', disabled: at === S.data.sheets.length - 1, run: function () { moveSheet(sh, 1); } },
+      { sep: true },
+      { text: 'Delete this sheet', icon: 'trash', danger: true, run: function () { S.askDeleteSheet(sh, after); } }
+    ], { right: true });
+  };
   var fileInput = h('input', { type: 'file', accept: '.csv,.json,text/csv,application/json', hidden: true, 'aria-label': 'Choose a CSV file or a sheets backup to open', tabindex: '-1' });
   fileInput.addEventListener('change', function () { var f = fileInput.files && fileInput.files[0]; fileInput.value = ''; S.openFile(f, after); });
+  var fileMenu = function (anchor) {
+    var sh = S.sheet(), items = [
+      { text: 'Open a file', icon: 'up', run: function () { fileInput.click(); } },
+      { sep: true },
+      { text: 'Download this sheet (for Excel)', icon: 'down', disabled: !sh, run: function () { S.downloadCsv(sh); say({ msg: 'Downloaded "' + S.clip(sh.name, 50) + '". It opens in Excel and Google Sheets.' }); } },
+      { text: 'Download all sheets (spare copy)', icon: 'files', disabled: !S.data.sheets.length, run: function () { S.downloadAll(); S.paintStatus(); say({ msg: 'Spare copy downloaded. Keep the file somewhere safe.' }); } }
+    ];
+    if (S.sync && S.sync.possible() && S.sync.on() && S.sync.state !== 'signin') items.push({ sep: true }, { text: 'Sync now', icon: 'sync', run: function () { say({ msg: 'Syncing...' }); S.sync.run('manual').then(function () { say(S.sync.state === 'ok' ? { msg: 'Synced. Every device now shows the same.' } : {}); }); } });
+    S.menu(anchor, items, { right: true });
+  };
+  var sheetBar = function (sh) {
+    var thisBtn = S.btn('This sheet', 'edit', 'sh-b-sheet', function (e) { sheetMenu(sh, e.currentTarget); }, null, true); thisBtn.setAttribute('data-menu', 'sheet');
+    var kids = [tabs(), h('div', { class: 'sh-acts' }, [S.btn('New sheet', 'plus', 'sh-b-new', function () { S.newSheetDialog(after); }), sh ? thisBtn : null, S.btn('File', 'files', 'sh-b-file', function (e) { fileMenu(e.currentTarget); }, null, true), fileInput])];
+    return h('div', { class: 'sh-bar' }, kids);
+  };
+
+  /* ---------------------------------------------------------------- the grid bar */
+  var filters = function (sh) {
+    var q = h('input', { type: 'search', class: 'tbl-q sh-q', placeholder: 'Search this sheet', 'aria-label': 'Search this sheet', autocomplete: 'off', value: S.ui.q });
+    var t = 0; q.addEventListener('input', function () { clearTimeout(t); t = setTimeout(function () { S.ui.q = q.value; S.ui.limit = 100; S.redrawGrid(); }, 200); });
+    var kids = [q];
+    sh.cols.filter(function (c) { return c.type === 'choice' && c.opts.length; }).slice(0, 3).forEach(function (c) {
+      var sel = h('select', { class: 'sh-pick-sel', 'aria-label': 'Show only: ' + c.name }, [h('option', { value: '', text: c.name + ': all' })].concat(c.opts.map(function (o) { return h('option', { value: o, text: c.name + ': ' + o, selected: S.ui.pick[c.id] === o }); })));
+      sel.addEventListener('change', function () { S.ui.pick[c.id] = sel.value; S.ui.limit = 100; S.redrawGrid(); });
+      kids.push(sel);
+    });
+    var undo = S.btn('Undo', 'undo', 'sh-b-undo', doUndo);
+    return h('div', { class: 'sh-gbar' }, [h('div', { class: 'sh-filters' }, kids), h('div', { class: 'sh-gacts' }, [S.btn('Add column', 'plus', 'sh-b-col', function () { addCol(sh); }), undo])]);
+  };
 
   /* ---------------------------------------------------------------- redraw */
-  S.redrawGrid = function () {
-    var box = root && root.querySelector('.sh-gridwrap'), sh = S.sheet();
-    if (!box || !sh) { S.redraw(); return; }
-    M.clear(box); box.appendChild(gridEl(sh)); size(); count(sh);
-  };
   var count = function (sh) {
     var c = root.querySelector('.sh-count'); if (!c) return;
-    var n = visibleRows().length;
+    var n = S.view(sh, S.ui).length;
     c.textContent = (n === sh.rows.length ? sh.rows.length + ' row' + (sh.rows.length === 1 ? '' : 's') : n + ' of ' + sh.rows.length + ' rows') + ', ' + sh.cols.length + ' column' + (sh.cols.length === 1 ? '' : 's');
   };
   var size = function () { var a = Array.prototype.slice.call(root.querySelectorAll('textarea.sh-c')); var hs = a.map(function (t) { t.style.height = 'auto'; return t.scrollHeight + 2; }); a.forEach(function (t, i) { t.style.height = hs[i] + 'px'; }); };
+  S.redrawGrid = function () {
+    var box = root && root.querySelector('.sh-gridwrap'), sh = S.sheet();
+    if (!box || !sh) { S.redraw(); return; }
+    M.clear(box); box.appendChild(S.gridEl(sh)); size(); count(sh);
+  };
+  var edges = function () {
+    var t = root && root.querySelector('.sh-tabs'); if (!t) return;
+    var a = t.querySelector('.sh-tab[aria-selected=true]'); if (a) { var l = a.offsetLeft, r = l + a.offsetWidth; if (l < t.scrollLeft) t.scrollLeft = l - 8; else if (r > t.scrollLeft + t.clientWidth) t.scrollLeft = r - t.clientWidth + 8; }
+    var fade = function () { t.classList.toggle('more-r', t.scrollLeft + t.clientWidth < t.scrollWidth - 2); t.classList.toggle('more-l', t.scrollLeft > 2); };
+    fade(); t.addEventListener('scroll', fade, { passive: true });
+  };
   S.redraw = function () {
     if (!root || !root.isConnected) return;
-    var keep = root.querySelector('.sh-scroll'), top = keep ? keep.scrollTop : 0, left = keep ? keep.scrollLeft : 0;
+    S.menuClose && S.menuClose(false);
+    var keep = root.querySelector('.sh-scroll'), top = keep ? keep.scrollTop : 0, left = keep ? keep.scrollLeft : 0, again = S.refocus; S.refocus = '';
     M.clear(root);
     var sh = S.sheet();
-    msgEl = h('div', { class: 'sh-msg', role: 'status', 'aria-live': 'polite' });
-    statusEl = h('p', { class: 'sh-status' });
-    var bar = h('div', { class: 'sh-bar' }, [
-      S.btn('New sheet', 'plus', '', function () { S.newSheetDialog(after); }),
-      S.btn('Undo', 'undo', '', doUndo), S.btn('Open a file', 'up', '', function () { fileInput.click(); }), S.btn('Download backup', 'down', '', function () { S.downloadAll(); S.paintStatus(); say({ msg: 'Backup downloaded. Keep the file somewhere safe.' }); }), fileInput
-    ]);
-    if (S.sync && S.sync.possible()) {      /* the button exists on the hosted site only, and shows once the sync is known to be on (paintStatus) */
-      var sb = S.btn('Sync now', 'sync', 'sh-syncbtn', function () { say({ msg: 'Syncing...' }); S.sync.run('manual').then(function () { say(S.sync.state === 'ok' ? { msg: 'Synced. Every device now shows the same.' } : {}); }); });
-      sb.hidden = true; bar.insertBefore(sb, bar.children[2]);
-    }
-    bar.children[1].disabled = !S.undo.length;      /* the Undo button is the second one, before Sync now is put in */
-    root.appendChild(statusEl); root.appendChild(bar); root.appendChild(msgEl);
+    statusEl = h('p', { class: 'sh-status', role: 'status' });
+    root.appendChild(statusEl); root.appendChild(sheetBar(sh));
     if (S.broken) root.appendChild(M.note('The saved sheets could not be read. A copy of the unreadable text is kept in this browser. Tell Shanmu before you type anything new.', true));
     if (!sh) {
-      root.appendChild(M.empty('No sheets yet.', 'Start from one of your own layouts, or open a file saved from Excel.'));
+      root.appendChild(M.empty('No sheets yet.', 'Pick one to start, or open a file saved from Excel (File, then Open a file).'));
       root.appendChild(S.templateList(after));
     } else {
-      root.appendChild(tabs());
-      var tools = h('div', { class: 'sh-tools' }, [S.btn('Add row', 'plus', 'sm', function () { addRow(sh); }), S.btn('Add column', 'plus', 'sm', function () { addCol(sh); }), S.btn('Sheet options', 'more', 'sm', function () { S.sheetDialog(sh, after); }), h('span', { class: 'sh-count', 'aria-live': 'polite' })]);
-      root.appendChild(h('div', { id: 'sh-panel', role: 'tabpanel', 'aria-labelledby': 'sh-tab-' + sh.id }, [tools, filters(sh), h('div', { class: 'sh-gridwrap' }, [gridEl(sh)])]));
+      root.appendChild(h('div', { id: 'sh-panel', role: 'tabpanel', 'aria-labelledby': 'sh-tab-' + sh.id }, [filters(sh), h('div', { class: 'sh-gridwrap' }, [S.gridEl(sh)])]));
       size(); count(sh);
       var sc = root.querySelector('.sh-scroll'); if (sc) { sc.scrollTop = top; sc.scrollLeft = left; }
     }
-    S.paintStatus();
+    edges(); S.paintStatus();
+    if (again) { var f = root.querySelector(again); if (f) f.focus({ preventScroll: true }); }
   };
   S.onExternal = function () {
     if (S.dirty || !root || !root.isConnected || S.modalOpen()) return;
@@ -20046,7 +20269,7 @@ M.linkContentCard = function (r, rows) {
   M.PAGES.sheets.render = function () {
     if (!S.loaded) S.load();
     root = h('div', { class: 'sh-root' });
-    var card = M.card('Your sheets', 'Everything you type here is saved in this browser straight away. When the line above says "Saved on every device", a scrambled copy is also kept online, locked with the same key as the dashboard, so your other phones and computers show the same sheets. Use Download backup now and then, and Open a file to bring a backup or an Excel file (saved as CSV) back. Please do not type customers\' names, phone numbers or addresses; an order number is enough.', [root], 'sh-card');
+    var card = M.card('Your sheets', 'Your sheets are saved as you type. A locked copy is also kept online, so your other phones and computers show the same sheets (the line under the table says when). Now and then use File, then Download all sheets, to keep a spare copy. Please do not type customers\' names, phone numbers or addresses; an order number is enough.', [root], 'sh-card');
     M.pending.push(function () { S.redraw(); if (S.sync && S.sync.start) S.sync.start(); });
     return h('div', { class: 'sh-page' }, [card]);
   };
