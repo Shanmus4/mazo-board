@@ -2721,7 +2721,10 @@ tr.drill-row td:first-child .drill-go { position: absolute; right: 6px; top: 50%
 .sh-grid .sh-no{position:sticky;left:0;z-index:1;width:56px;min-width:56px;background:#FBF8F4;text-align:center;font-weight:500;color:var(--ink2);font-size:var(--t12)}
 .sh-grid thead .sh-no{z-index:3;height:44px;vertical-align:middle;line-height:44px}
 .sh-no .sh-n{display:block;padding:var(--sp3) 0 0;line-height:20px}
-.sh-grid tbody tr:hover td{background:#FDFBF8}
+/* the global table rules (dashboard_20_design.css: 'tbody tr:nth-child(even) td{background:transparent}') out-rank a plain class, which left every even row see-through, so the frozen column let
+   the next column show through it. These two lines are one step stronger and give every body cell a solid fill. */
+.sh-root .sh-grid tbody tr td{background:#fff}
+.sh-root .sh-grid tbody tr:hover td{background:#FDFBF8}
 @media (min-width:900px){
   .sh-grid.frz thead th:nth-child(2),.sh-grid.frz tbody td:first-of-type{position:sticky;left:56px;z-index:1;border-right-color:var(--edge2)}
   .sh-grid.frz thead th:nth-child(2){z-index:3}
@@ -2743,14 +2746,15 @@ tr.drill-row td:first-child .drill-go { position: absolute; right: 6px; top: 50%
 .sh-del .ic{width:16px;height:16px;stroke:none}
 @media (pointer:coarse){.sh-grid tbody th .sh-del{opacity:.7;height:44px}.sh-grid .sh-no{width:52px;min-width:52px}.sh-hname{min-height:48px}}
 
-/* a cell: no box until it is used, so the grid reads as one table, not a wall of fields */
-.sh-c{display:block;width:100%;min-height:44px;margin:0;padding:var(--sp3);border:2px solid transparent;border-radius:0;background:transparent;color:var(--ink);font:400 var(--t14)/1.45 inherit;resize:none;overflow:hidden;box-sizing:border-box;-webkit-appearance:none;appearance:none}
-textarea.sh-c{white-space:pre-wrap;overflow-wrap:anywhere}
-.sh-c:hover{background:#FCFAF7}
-.sh-c:focus{outline:none;border-color:var(--maroon);background:#fff;box-shadow:inset 0 0 0 1px var(--maroon)}
-.sh-c[aria-invalid=true]{border-color:var(--terra);background:#FAECE5}
-.sh-sel{padding-right:28px;background-image:var(--chev);background-repeat:no-repeat;background-position:right 8px center;background-size:14px;cursor:pointer;text-overflow:ellipsis}
-@media (pointer:coarse),(max-width:640px){.sh-c{font-size:16px;min-height:48px}.sh-hname{font-size:var(--t14)}.sh-tab{min-height:44px}}
+/* a cell: no box until it is used, so the grid reads as one table, not a wall of fields. Every rule starts with .sh-root so the global select, focus and hover rules cannot win. */
+.sh-root .sh-c{display:block;width:100%;min-height:44px;margin:0;padding:var(--sp3);border:2px solid transparent;border-radius:0;background-color:transparent;color:var(--ink);font:400 var(--t14)/1.45 inherit;resize:none;overflow:hidden;box-sizing:border-box;-webkit-appearance:none;appearance:none;box-shadow:none;outline:none}
+.sh-root textarea.sh-c{white-space:pre-wrap;overflow-wrap:anywhere}
+.sh-root .sh-c:hover{background-color:#FCFAF7;border-color:transparent}
+.sh-root .sh-c:focus,.sh-root .sh-c:focus-visible{outline:none;border-color:var(--maroon);background-color:#fff;box-shadow:inset 0 0 0 1px var(--maroon)}
+.sh-root .sh-c[aria-invalid=true]{border-color:var(--terra);background-color:#FAECE5}
+/* a dropdown cell: the page's select rule makes it 40px tall, which left 20px for a 22px line and cut the letters at the bottom. Fixed height, no vertical padding, the text centred. */
+.sh-root select.sh-c{height:44px;padding:0 32px 0 var(--sp3);line-height:20px;background-image:var(--chev);background-repeat:no-repeat;background-position:right 10px center;background-size:14px;cursor:pointer;text-overflow:ellipsis}
+@media (pointer:coarse),(max-width:640px){.sh-root .sh-c{font-size:16px;min-height:48px}.sh-root select.sh-c{height:48px;line-height:22px}.sh-hname{font-size:var(--t14)}.sh-tab{min-height:44px}}
 
 /* under the grid: Add row at the left, the row count at the right */
 .sh-gfoot{display:flex;flex-wrap:wrap;gap:var(--sp2);align-items:center}
@@ -2811,6 +2815,12 @@ textarea.sh-c{white-space:pre-wrap;overflow-wrap:anywhere}
 .sh-opt-t{font-weight:600;color:var(--maroon)}
 .sh-opt-h{font-size:var(--t13);color:var(--ink2)}
 
+/* full screen: the table gets the height. No dates, filters or tools box above it (nothing in it to use), a tighter rhythm, and the table fills what is left of the window. */
+#fsroot .card.sh-card .fs-panel{display:none}
+#fsroot .card.sh-card .sh-root{gap:var(--sp3);padding-top:var(--sp3)}
+#fsroot .card.sh-card #sh-panel{gap:var(--sp3)}
+#fsroot .card.sh-card .sh-scroll{max-height:max(300px,calc(100vh - 300px))}
+
 /* a phone: the tabs get a row of their own, the three buttons share the row under them */
 @media (max-width:760px){
   .sh-tab{max-width:min(300px,64vw)}
@@ -2821,8 +2831,9 @@ textarea.sh-c{white-space:pre-wrap;overflow-wrap:anywhere}
   .sh-b-sheet>.ic,.sh-b-file>.ic{display:none}
   .sh-gacts{width:100%}
   .sh-gacts .btn{flex:1 1 0}
-  .sh-q{max-width:none;flex-basis:100%}
-  .sh-filters .sh-pick-sel{width:100%;flex:1 1 100%}
+  .sh-root .sh-q{max-width:none;min-width:0;flex:1.4 1 120px}      /* the page's own search rule asks for 240px at least, which put Search and the pick on two rows */
+  .sh-filters{flex:1 1 100%}
+  .sh-filters .sh-pick-sel{width:auto;min-width:0;flex:1 1 120px}
 }
 @media (max-width:640px){.sh-ov{align-items:flex-end;padding:0}.sh-dlg{max-width:none;border-radius:var(--rad3) var(--rad3) 0 0;max-height:92dvh}.sh-fld input,.sh-fld select,.sh-fld textarea{font-size:16px;min-height:44px}.sh-fld select{height:44px}
   .sh-msg{bottom:var(--sp4);left:var(--sp4);right:var(--sp4);max-width:none;transform:none}}
@@ -4738,7 +4749,7 @@ M.decorate = function () {
     var csv = M.csvControl(card, fr);      /* T883: Download CSV, icon only, left of Full screen, at the top of the card */
     if (csv) box.appendChild(csv);
     box.appendChild(fsBtn);
-    var more = M.moreMenu(fr);
+    var more = card.classList.contains('sh-card') ? null : M.moreMenu(fr);      /* the Sheets card has nothing to put in an options menu */
     if (more) box.appendChild(more);
     card.classList.add('has-tools');
     card.insertBefore(box, card.firstChild);
@@ -5194,6 +5205,7 @@ M.copyText = function (text, ok, bad) {
 
 M.toolSections.push(function (fr, ctx) {
   if (!fr.key) return null;
+  if (fr.host && fr.host.classList && fr.host.classList.contains('sh-card')) return null;      /* the Sheets card: a link would only open the page, never her sheets, so no Save or share box (owner 8 Dec: 'why such a huge container for one copy link button') */
   var say = M.h('span', { class: 'small muted', role: 'status', 'aria-live': 'polite' });
   var btn = function (label, id, fn) { var b = M.h('button', { type: 'button', class: 'btn sm' }, [M.icon(id), M.h('span', { text: label })]); b.addEventListener('click', function () { say.textContent = ''; fn(); }); return b; };
   var row = M.h('div', { class: 'row' });
@@ -19699,7 +19711,7 @@ M.linkContentCard = function (r, rows) {
     if (col.type === 'choice') {
       var cur = row.v[col.id] || '', opts = col.opts.slice();
       if (cur && opts.indexOf(cur) < 0) opts.push(cur);      /* a value that is no longer a choice stays visible */
-      el = h('select', { class: 'sh-c sh-sel', 'aria-label': label }, [h('option', { value: '', text: '' })].concat(opts.map(function (o) { return h('option', { value: o, text: o, selected: o === cur }); })));
+      el = h('select', { class: 'sh-c sh-sel native', 'aria-label': label }, [h('option', { value: '', text: '' })].concat(opts.map(function (o) { return h('option', { value: o, text: o, selected: o === cur }); })));
       el.addEventListener('change', function () { edit(el.value); snapped = false; });
       return el;
     }
@@ -19756,7 +19768,7 @@ M.linkContentCard = function (r, rows) {
     var head = h('tr', null, [h('th', { scope: 'col', class: 'sh-no', 'aria-label': 'Row number' }, [h('span', { text: '#' })])].concat(sh.cols.map(function (c) {
       var on = S.ui.sort && S.ui.sort.col === c.id ? S.ui.sort.dir : '';
       return h('th', { scope: 'col', style: 'width:' + S.WIDTHS[c.w] + 'px;min-width:' + S.WIDTHS[c.w] + 'px', 'aria-sort': on ? SORT_WORD[on] : null }, [
-        h('button', { type: 'button', class: 'sh-hname' + (on ? ' sorted' : ''), 'aria-haspopup': 'menu', 'aria-label': 'Column ' + c.name + (on ? ', sorted ' + SORT_WORD[on] : '') + ', open the column menu', title: 'Column menu',
+        h('button', { type: 'button', class: 'sh-hname' + (on ? ' sorted' : ''), 'aria-haspopup': 'menu', 'aria-label': 'Column ' + c.name + (on ? ', sorted ' + SORT_WORD[on] : '') + ', open the column menu',
           onclick: function (e) { colMenu(sh, c, e.currentTarget); } },
           [h('span', { class: 'sh-hn', text: c.name }), on ? S.ico(S.ICONS[on]) : null, h('span', { class: 'sh-hchev' }, [S.ico(S.ICONS.chev)])])]);
     })));
@@ -19782,8 +19794,8 @@ M.linkContentCard = function (r, rows) {
    Owner, 7 Dec 20:51: "improve the UX ... adding deleting sheets should be easy ... overall see how easy it is to navigate." The sheet, the column and the File buttons each open this menu, so
    every action is one click away instead of two windows deep.
    S.menu(anchorButton, items, opts): items = [{ text, icon, run, danger, disabled, on }, { sep: true }]; opts.right = line the menu's right edge up with the button.
-   One menu is open at a time. Keys: arrows, Home, End move, Enter or Space picks, Escape closes and gives the focus back, Tab closes. A click outside or a resize closes it, and so does a scroll that moves its
-   button (a scroll that leaves the button where it is, such as the grid putting its own scroll position back after a redraw, does not).
+   One menu is open at a time. Keys: arrows, Home, End move, Enter or Space picks, Escape closes and gives the focus back, Tab closes. A click outside or a resize closes it. A scroll does NOT close it:
+   the menu follows its button (the page scrolls smoothly, so a scroll can still be gliding when a menu opens, and a phone user scrolls with a menu open). It closes only when its button has left the screen.
    The menu closes BEFORE its action runs and the focus goes back to the button first, so a window opened by the action returns focus to the button when it closes. */
 (function () {
   var S = M.SH = M.SH || {};
@@ -19820,7 +19832,6 @@ M.linkContentCard = function (r, rows) {
       panel.style.left = left + 'px'; panel.style.top = Math.max(8, top) + 'px';
     };
     place();
-    var at0 = anchor.getBoundingClientRect();
     anchor.setAttribute('aria-expanded', 'true');
     var move = function (d) {
       var i = btns.indexOf(document.activeElement); i = i < 0 ? (d > 0 ? 0 : btns.length - 1) : (i + d + btns.length) % btns.length;
@@ -19838,7 +19849,13 @@ M.linkContentCard = function (r, rows) {
         else if (e.key === 'Tab') { e.preventDefault(); close(true); }
       },
       away: function () { close(false); },
-      scroll: function (e) { if (panel.contains(e.target)) return; var r = anchor.getBoundingClientRect(); if (!anchor.isConnected || Math.abs(r.top - at0.top) > 1 || Math.abs(r.left - at0.left) > 1) close(false); }
+      scroll: function (e) {
+        if (panel.contains(e.target)) return;
+        if (!anchor.isConnected) { close(false); return; }
+        var r = anchor.getBoundingClientRect(), box = anchor.closest('.sh-scroll'), b = box && box.getBoundingClientRect();
+        if (r.bottom < 0 || r.top > window.innerHeight || r.right < 0 || r.left > document.documentElement.clientWidth || (b && (r.right <= b.left + 8 || r.left >= b.right - 8))) { close(false); return; }
+        place();
+      }
     };
     document.addEventListener('pointerdown', c.out, true); document.addEventListener('keydown', c.key, true);
     window.addEventListener('resize', c.away); window.addEventListener('scroll', c.scroll, true);
@@ -20215,7 +20232,7 @@ M.linkContentCard = function (r, rows) {
     var t = 0; q.addEventListener('input', function () { clearTimeout(t); t = setTimeout(function () { S.ui.q = q.value; S.ui.limit = 100; S.redrawGrid(); }, 200); });
     var kids = [q];
     sh.cols.filter(function (c) { return c.type === 'choice' && c.opts.length; }).slice(0, 3).forEach(function (c) {
-      var sel = h('select', { class: 'sh-pick-sel', 'aria-label': 'Show only: ' + c.name }, [h('option', { value: '', text: c.name + ': all' })].concat(c.opts.map(function (o) { return h('option', { value: o, text: c.name + ': ' + o, selected: S.ui.pick[c.id] === o }); })));
+      var sel = h('select', { class: 'sh-pick-sel native', 'aria-label': 'Show only: ' + c.name }, [h('option', { value: '', text: c.name + ': all' })].concat(c.opts.map(function (o) { return h('option', { value: o, text: c.name + ': ' + o, selected: S.ui.pick[c.id] === o }); })));
       sel.addEventListener('change', function () { S.ui.pick[c.id] = sel.value; S.ui.limit = 100; S.redrawGrid(); });
       kids.push(sel);
     });
