@@ -11552,7 +11552,8 @@ M.glueMarks = function () {
         { name: 'State tax (SGST)', values: months.map(function (m) { return Math.max(0, r2(by(m, 'sgst'))); }), color: M.COLORS.mustard },
         { name: 'Integrated tax (IGST)', values: months.map(function (m) { return Math.max(0, r2(by(m, 'igst'))); }), color: M.COLORS.teal }], empty: 'No tax in these months.' }); }),
       M.tableView([{ k: 'm', label: 'Month' }, { k: 'c', label: 'CGST', num: true, fmt: paise }, { k: 's', label: 'SGST', num: true, fmt: paise }, { k: 'i', label: 'IGST', num: true, fmt: paise }, { k: 't', label: 'Total tax', num: true, fmt: paise }],
-        months.map(function (m, i) { return { m: mshort(m), c: by(m, 'cgst'), s: by(m, 'sgst'), i: by(m, 'igst'), t: by(m, 'total_gst') }; }))]));
+        months.map(function (m, i) { return { m: mshort(m), c: by(m, 'cgst'), s: by(m, 'sgst'), i: by(m, 'igst'), t: by(m, 'total_gst'),
+          _from: m + '-01', _to: m + '-' + String(new Date(Date.UTC(+m.slice(0, 4), +m.slice(5, 7), 0)).getUTCDate()).padStart(2, '0') }; }))]));      /* 13 Dec 2026 (T1461): the month's first and last day, so the table gets the date choice every other list has */
     /* tax by state: the biggest states first, the rest folded into one line so the list stays short for years */
     var st = {}; rows.forEach(function (x) { var k = x.state || 'unknown'; st[k] = (st[k] || 0) + num(x.total_gst); });
     var sl = Object.keys(st).map(function (k) { return { label: k, value: r2(st[k]) }; }).filter(function (o) { return Math.abs(o.value) > 0.0049; }).sort(function (a, b) { return b.value - a.value; });
@@ -18573,7 +18574,7 @@ M.inr0 = function (n) { return n == null || isNaN(n) ? M.inr(n) : M.inr(Math.rou
 /* T1140 (15 Nov 2026, owner: the comment to DM links must show on the dashboard, with WHICH word sold). The Sheet tab link_content_daily holds, per day, source, campaign and the name inside a
    tagged link (utm_content). For a comment to DM link that name is the word the shopper commented (mirchi, mazo ...). A post code (ig<number>) is the tag our post links carry; those are read by
    the content scorecard on the Social page, so this card shows them as "an Instagram post" and does not count them a second time as words. Takes the ROWS as an argument so a check can feed made up rows. */
-M.LINK_WORDS = { mazo: 'mazo, the home page', sundown: 'Sundown Stripe Green Top', bluebell: 'Bluebell Breeze Tie-Top', rose: 'Rosé Stripe Tie-Back Top', summerjam: 'Summer Jam Midi Dress', mirchi: 'Mirchi Red Embroidered Top', tamasha: 'Tamasha Embroidered Mini Skirt', ivy: 'Ivy Green Embroidered Dress', burinazar: 'Buri Nazar Black Embroidered Dress', pataka: 'Pataka Rust Embroidered Peplum Top', madras: 'Madras Theory collection', jigjig: 'Jig Jig collection', tops: 'Tops collection', dresses: 'Dresses collection', skirts: 'Skirts collection', bestsellers: 'Bestsellers collection' };
+M.LINK_WORDS = { mazo: 'mazo, the home page', sundown: 'Sundown Stripe Green Top', bluebell: 'Bluebell Breeze Tie-Top', rose: 'Rosé Stripe Tie-Back Top', rani: 'Rani Stripe Tie-Back Top', summerjam: 'Summer Jam Midi Dress', mirchi: 'Mirchi Red Embroidered Top', tamasha: 'Tamasha Embroidered Mini Skirt', ivy: 'Ivy Green Embroidered Dress', burinazar: 'Buri Nazar Black Embroidered Dress', pataka: 'Pataka Rust Embroidered Peplum Top', madras: 'Madras Theory collection', jigjig: 'Jig Jig collection', tops: 'Tops collection', dresses: 'Dresses collection', skirts: 'Skirts collection', bestsellers: 'Bestsellers collection' };
 M.linkContentCard = function (r, rows) {
   var s = M.state, by = {}, isPost = /^ig\d+$/;
   (rows || []).forEach(function (x) {
