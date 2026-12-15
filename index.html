@@ -7120,7 +7120,7 @@ M.PAGES.products.render = function (r) {
 
 /* ================================================================ SIZES */
 M.SMODES = [['sold90', 'Sold, last 90 days', 'sold_90d'], ['stock', 'In stock now', 'stock'], ['carts', 'Added to cart, 28 days', 'carts_28d'], ['picks', 'Picked in the size chooser, 28 days', 'size_picks_28d'], ['lost', 'Size picked but not available', null]];
-M.sp('sizes', 'Sizes', 'Sizes', 'Which size sells, which is in stock, and where do people pick a size that is not available? Madras Theory runs XS to XL, Jig Jig XS to XXL.', ['collection', 'product', 'size'], { dates: false, snap: true });
+M.sp('sizes', 'Sizes', 'Sizes', 'Which size sells, which is in stock, and where do people pick a size that is not available? Madras Theory runs XS to XL (the Rani top XS to XXL), Jig Jig XS to XXL.', ['collection', 'product', 'size'], { dates: false, snap: true });
 M.sizeVal = function (x, mode) {
   if (mode === 'lost') { if (x.made_to_order === 'yes') return 0; var want = (+x.size_picks_28d || 0) + (+x.unavailable_clicks_28d || 0) + (+x.carts_28d || 0); return (+x.stock || 0) === 0 && want > 0 ? want : 0; }      /* T884: a made to order piece is made after the order, so it is never out of stock */
   var c = M.SMODES.filter(function (m) { return m[0] === mode; })[0][2]; return +x[c] || 0;
