@@ -7693,7 +7693,9 @@ M.PAGES.quality.render = function () {
   /* freshness of every daily tab */
   var today0 = M.D.built.slice(0, 10), fr = M.D.meta.filter(function (m) { return m.last && /_daily$/.test(m.name) && m.name !== 'data_quality_daily'; }).map(function (m) { return { name: m.name, last: m.last, age: M.diff(m.last, today0), rows: m.rows }; });
   /* T878 (3 Nov 2026, owner: "Data page, needs a look"): a table that writes a row ONLY when something happened (a day with an order, a parcel that moved) looks old on a quiet week although nothing is wrong. It is shown calmly with its reason; a table that writes every day and is old is the real warning. Google reports a day 1 to 3 days late. */
-  var QUIET = { data_trust_daily: 'one row per day that had an order; no order since', shipping_daily: 'one row per parcel; no new parcel since' };
+  /* T1566 (20 Dec 2026, owner screenshot: Payments each day 10 days old in red, Product sales daily 5 days old in amber): three more tables write a row ONLY on a day something happened (a payment, a sold piece, a parcel), so a quiet week made them look old. They are grey with the reason, like the two above. */
+  var QUIET = { data_trust_daily: 'one row per day that had an order; no order since', shipping_daily: 'one row per parcel; no new parcel since', shiprocket_shipments_daily: 'one row per pickup day; no pickup since',
+                razorpay_payments_daily: 'one row per day that had a payment try; no payment try since', product_sales_daily: 'one row per day a piece was sold; no sale since' };
   var LATE = { bing_daily: 1, merchant_daily: 1, youtube_analytics_daily: 1, brand_search_daily: 1, ga4_funnel_daily: 1, source_daily: 1, landing_daily: 1, campaign_daily: 1, visitor_type_daily: 1, link_content_daily: 1, funnel_device_daily: 1, product_daily: 1, place_device_daily: 1,
              pinterest_daily: 1, pinterest_split_daily: 1, youtube_more_daily: 1, youtube_split_daily: 1, linkedin_daily: 1, linkedin_more_daily: 1, ux_daily: 1, vitals_daily: 1, ga4_users_daily: 1, ga4_device_daily: 1, ga4_source_daily: 1, ga4_country_daily: 1, ga4_wide_daily: 1, ga4_events_daily: 1, ga4_city_daily: 1, ga4_region_daily: 1, ga4_pages_daily: 1, ga4_screen_daily: 1 };      /* 12 Nov 2026 (owner: "some data said 5 days old, pinterest etc."): these sources publish a day 2 to 4 days late (Pinterest marks the newest 2 days "processing", Bing and Google Analytics 2 to 3 days), so 2 to 4 is normal for them and the card now says so for every one of them */
   var freshText = function (x) {
@@ -17185,7 +17187,7 @@ M.inr0 = function (n) { return n == null || isNaN(n) ? M.inr(n) : M.inr(Math.rou
 
     /* 6b. one daily table has gone quiet (owner, 12 Nov 2026: "make sure this never happens again", about old data on single tables). A table that writes a row every day and whose newest row is more
        than 5 days old is a real fault (Bing, Google and Pinterest are 2 to 4 days late by nature, so 5 is the line the freshness card also uses). Tables that only write a row when something happens are left out. */
-    var QUIET_OK = { data_trust_daily: 1, shipping_daily: 1, data_quality_daily: 1 }, built0 = String(M.D.built || '').slice(0, 10) || today, quiet = [];
+    var QUIET_OK = { data_trust_daily: 1, shipping_daily: 1, shiprocket_shipments_daily: 1, razorpay_payments_daily: 1, product_sales_daily: 1, data_quality_daily: 1 }, built0 = String(M.D.built || '').slice(0, 10) || today, quiet = [];
     (M.D.meta || []).forEach(function (m) {
       if (!m.last || !/_daily$/.test(m.name) || QUIET_OK[m.name] || !M.isDate(m.last)) return;
       var age = M.diff(m.last, built0);
@@ -17215,12 +17217,19 @@ M.inr0 = function (n) { return n == null || isNaN(n) ? M.inr(n) : M.inr(Math.rou
         title: x.form + ' for ' + x.period + ' is due ' + (left === 0 ? 'today' : left === 1 ? 'tomorrow' : 'in ' + left + ' days'), why: 'Due ' + M.fd(x.due_date) + '. The Accountant files it; what she needs is on the Taxes page.', page: 'tax', card: /due next|calendar/i });
     });
 
-    /* 8. a dated item within 7 days (sale ends, prices return, a token runs out). Only rows with a date that are still open. */
+    /* 8. a dated item within 7 days (sale ends, prices return, a token runs out). Only rows with a date that are still open.
+       T1564 (20 Dec 2026, owner screenshot "Threads token is today"): the title was the item name plus "is today", so a token row read as if the token itself was the date. A token row now says
+       what happens on that day ("Threads token stops working today"), and an item that is a plain event keeps "is today". The date itself comes from the token file every night (scripts/token_dates.py). */
+    var datedTitle = function (item, left) {
+      var name = String(item).replace(/\s*\([^)]*\)\s*$/, ''), when = left === 0 ? 'today' : left === 1 ? 'tomorrow' : 'in ' + left + ' days';
+      if (/token\s*$/i.test(name)) return name + ' stops working ' + when;
+      return name + ' ' + (left === 0 ? 'is today' : left === 1 ? 'is tomorrow' : 'is in ' + left + ' days');
+    };
     rows('compliance_dates').forEach(function (x) {
       if (!x.due || /closed|retired|done/i.test(String(x.status || ''))) return;
       var left = M.diff(today, x.due);
       if (left < 0 || left > 7) return;
-      push({ id: 'dated|' + x.due + '|' + String(x.item).slice(0, 40), kind: 'dated', sev: left === 0 ? 'act' : 'check', group: 'attention', date: x.due, title: String(x.item).replace(/\s*\([^)]*\)\s*$/, '') + ' ' + (left === 0 ? 'is today' : left === 1 ? 'is tomorrow' : 'is in ' + left + ' days'),
+      push({ id: 'dated|' + x.due + '|' + String(x.item).slice(0, 40), kind: 'dated', sev: left === 0 ? 'act' : 'check', group: 'attention', date: x.due, title: datedTitle(x.item, left),
         why: 'Date: ' + M.fd(x.due) + '.', page: 'quality', card: /date|due/i });
     });
 
